@@ -14,7 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
   --bg:#0c0f15; --panel:#141924; --panel2:#1a2130; --line:#252e3f; --text:#e8ecf3; --muted:#8a95a8;
@@ -192,6 +192,29 @@ button{font:inherit;cursor:pointer}
 .pbtn{color:var(--text);cursor:pointer;font-family:inherit}
 .pbtn:hover{border-color:var(--gold)}
 .pbtn.install{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;border-color:transparent;font-weight:800}
+#loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1c2436,#0c0f15 70%);transition:opacity .5s ease,visibility .5s}
+#loader.done{opacity:0;visibility:hidden}
+.ld-inner{display:flex;flex-direction:column;align-items:center;gap:18px}
+.ld-board{width:180px;height:180px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:14px;overflow:hidden;position:relative;box-shadow:0 0 0 5px var(--gold),0 20px 60px rgba(0,0,0,.6);animation:ldfloat 2.4s ease-in-out infinite}
+.ld-board i{background:var(--light)}.ld-board i:nth-child(even){background:var(--dark)}
+.ld-p{position:absolute;width:33.33%;height:33.33%;display:grid;place-items:center}
+.ld-p::before{content:"";position:absolute;width:74%;height:74%;border-radius:50%;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.ld-p.w::before{background:radial-gradient(circle at 35% 28%,#fff,#ece7dd 55%,#c8bfae)}.ld-p.w{color:#1b2029}
+.ld-p.b::before{background:radial-gradient(circle at 35% 28%,#566074,#2a303c 60%,#151820)}.ld-p.b{color:var(--gold)}
+.ld-p svg{width:44%;height:44%;position:relative}
+.ld-p.p1{left:33.33%;top:0;animation:ldp1 2.4s ease-in-out infinite}
+.ld-p.p2{left:66.66%;top:33.33%;animation:ldp2 2.4s ease-in-out infinite}
+.ld-p.p3{left:0;top:66.66%;animation:ldp3 2.4s ease-in-out infinite}
+@keyframes ldp1{0%,20%{transform:none}35%,70%{transform:translate(0,100%)}85%,100%{transform:none}}
+@keyframes ldp2{0%,40%{transform:none}55%,85%{transform:translate(-100%,-100%) scale(1)}95%,100%{transform:none}}
+@keyframes ldp3{0%,5%{transform:none}15%,50%{transform:translate(100%,0)}60%,100%{transform:none}}
+@keyframes ldfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.ld-title{font-family:Georgia,serif;font-size:42px;letter-spacing:1px}.ld-title b{color:var(--gold);font-weight:normal}
+.ld-bar{width:240px;height:6px;border-radius:99px;background:#1f2738;overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));animation:ldbar 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+#loader.done .ld-bar i{width:100%;animation:none;transition:width .2s}
+@keyframes ldbar{to{width:88%}}
+.ld-tip{color:var(--muted);font-size:14px;min-height:20px}
 @media (prefers-reduced-motion:reduce){.fxslash,.fxp,.fxring,.fxflash,.fxscorch{display:none}#board.shake{animation:none}}
 .piece.bump .disc{animation:bump .4s}
 @keyframes bump{0%,100%{transform:none}25%{transform:translateX(-12%)}50%{transform:translateX(10%)}75%{transform:translateX(-5%)}}
@@ -228,6 +251,13 @@ button{font:inherit;cursor:pointer}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .perkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .perkrow:first-child{border-top:none}
+.perkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:30px;margin-top:6px}
+.perkgrid .perkrow:first-child{border-top:1px solid var(--line)}
+/* compact (zoomed-out) menus so more fits on screen */
+#shop .wrap,#barracks .wrap,#codex .wrap{zoom:.8;max-width:1440px}
+.mbox.compact{zoom:.85;max-width:1100px}
+.optgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px}.optgrid .opt{margin:0}
+@media (max-width:600px){.optgrid{grid-template-columns:1fr}}
 .perkrow h5{font-size:15px;margin-bottom:3px}
 .perkrow p{font-size:13px;color:var(--muted);line-height:1.45}
 .pips{display:inline-flex;gap:3px;margin-left:8px;vertical-align:1px}
@@ -262,10 +292,24 @@ input[type=text]:focus{border-color:var(--gold)}
 #toast.show{opacity:1;transform:translateX(-50%)}
 
 @media (max-width:980px){.side{width:var(--bw)}}
-@media (max-width:700px){.nav{display:none}}
+@media (max-width:860px){.nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav button{flex-shrink:0}}
 </style>
 </head>
 <body>
+<div id="loader">
+  <div class="ld-inner">
+    <div class="ld-board">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <div class="ld-p b p1"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M6 15 L15 24 L24 8 L33 24 L42 15 L38 36 H10 Z"/><rect x="10" y="38" width="28" height="5" rx="1.5"/></svg></div>
+      <div class="ld-p w p2"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 42 V35 C14 29 19 26 21 22 L14 25 L10 20 L20 9 L22 4 L25 9 C33 11 37 19 35 35 V42 Z"/></svg></div>
+      <div class="ld-p w p3"><svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="14" r="6.5"/><path d="M16 37 C16 29 19.5 24 24 22 C28.5 24 32 29 32 37 Z"/><rect x="12" y="36" width="24" height="6" rx="2"/></svg></div>
+    </div>
+    <div class="ld-title">Chess<b>est</b></div>
+    <div class="ld-bar"><i></i></div>
+    <div class="ld-tip" id="ldTip">Polishing the pieces…</div>
+  </div>
+</div>
+<script>window.__ld0=Date.now();(function(){var t=['Polishing the pieces…','Sharpening pikes…','Feeding the Dire Wolves…','Waking the Dragon…','Teaching the bot to blunder…','Drawing the battlefield…','Counting coins…'],i=0;window.__ldT=setInterval(function(){var e=document.getElementById('ldTip');if(e)e.textContent=t[++i%t.length]},650)})();</script>
 
 <header class="topbar">
   <div class="brand" onclick="goMenu()">
@@ -273,7 +317,7 @@ input[type=text]:focus{border-color:var(--gold)}
     <span>Chess<b>est</b></span>
   </div>
   <nav class="nav">
-    <button onclick="startBot()">Battle</button><button onclick="goFormation()">Formation</button><button onclick="goShop()">Shop</button>
+    <button onclick="goMenu()">Home</button><button onclick="startBot()">Battle</button><button onclick="goFormation()">Formation</button><button onclick="goShop()">Shop</button>
     <button onclick="goBarracks()">Barracks</button><button onclick="goLobby()">Multiplayer</button><button onclick="goCodex()">Codex</button>
   </nav>
   <div class="topright">
@@ -326,7 +370,7 @@ input[type=text]:focus{border-color:var(--gold)}
 <section class="screen" id="formation"><div class="wrap">
   <div class="bar-head">
     <div><h2>Formation</h2><p>Drag a piece onto any lit square, or click a piece and then a square. Drop it on another piece to swap them. <span id="frontNote"></span></p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="autoArrange()">Auto-arrange</button><button class="btn primary" onclick="startBot()">Battle →</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="goMenu()">← Menu</button><button class="btn" onclick="autoArrange()">Auto-arrange</button><button class="btn primary" onclick="startBot()">Battle →</button></div>
   </div>
   <div class="form-layout">
     <div id="fwrap"><div id="fboard"></div><div class="enemy-zone">Enemy territory</div></div>
@@ -338,7 +382,7 @@ input[type=text]:focus{border-color:var(--gold)}
 <section class="screen" id="shop"><div class="wrap">
   <div class="bar-head">
     <div><h2>Shop</h2><p>You have <b style="color:var(--gold)">◆<span id="shopCoins"></span></b>. Army: <span id="shopArmy"></span>.</p></div>
-    <div class="chips" id="shopTabs"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="chips" id="shopTabs"></div><button class="btn" onclick="goMenu()">← Menu</button></div>
   </div>
   <div id="shopBody"></div>
 </div></section>
@@ -347,7 +391,7 @@ input[type=text]:focus{border-color:var(--gold)}
 <section class="screen" id="barracks"><div class="wrap">
   <div class="bar-head">
     <div><h2>Barracks</h2><p>Promote your pieces into new forms. Click a name to rename it. Fallen pieces always return after a battle. Army: <span id="armyCount"></span>.</p></div>
-    <div style="display:flex;gap:10px"><button class="btn" onclick="goShop()">Shop</button><button class="btn" onclick="goFormation()">Formation</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="goShop()">Shop</button><button class="btn" onclick="goFormation()">Formation</button><button class="btn" onclick="goMenu()">← Menu</button></div>
   </div>
   <div class="units" id="armyList"></div>
 </div></section>
@@ -356,7 +400,7 @@ input[type=text]:focus{border-color:var(--gold)}
 <section class="screen" id="codex"><div class="wrap">
   <div class="bar-head">
     <div><h2>Codex</h2><p>Unless it says otherwise, a piece cannot jump over others and captures by moving onto an enemy.</p></div>
-    <div class="chips" id="codexTabs"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="chips" id="codexTabs"></div><button class="btn" onclick="goMenu()">← Menu</button></div>
   </div>
   <div class="units" id="codexList"></div>
 </div></section>
@@ -414,6 +458,8 @@ const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 const CAMEL=[[1,3],[3,1],[-1,3],[-3,1],[1,-3],[3,-1],[-1,-3],[-3,-1]];
 const TWO=[[2,0],[-2,0],[0,2],[0,-2],[2,2],[2,-2],[-2,2],[-2,-2]];
 const TWO_O=[[2,0],[-2,0],[0,2],[0,-2]];
+const ALFIL=[[2,2],[2,-2],[-2,2],[-2,-2]];
+const ZEBRA=[[2,3],[3,2],[-2,3],[-3,2],[2,-3],[3,-2],[-2,-3],[-3,-2]];
 const TYPES={
   /* ================= TIER I ================= */
   squire:{name:'Squire',tier:1,value:1,pat:[{d:ORTH,n:2}],
@@ -553,9 +599,77 @@ const TYPES={
     move:'Slides any number of squares in any direction.',ability:'Spear of Valhalla: its attacks ignore shields.',up:[]},
   chronomancer:{name:'Chronomancer',tier:4,value:7.5,freeze:true,blink:true,pat:[{d:ALL8,n:2}],
     move:'Moves 1 or 2 squares in any direction.',ability:'Time Stop: can blink next to any friendly piece, and freezes adjacent enemies after it moves.',up:[]},
+
+  /* ================= EXPANSION: 30 more pieces ================= */
+  shieldbearer:{name:'Shieldbearer',tier:1,value:1.6,regen:true,pat:[{d:ORTH,n:1}],
+    move:'Moves 1 square straight.',ability:'Second Wind (Regenerate): every 3rd move it makes, it regains a shield if it has none.',up:['shieldmaiden','guardian','gladiator']},
+  scamp:{name:'Scamp',tier:1,value:1.2,pat:[{d:ALFIL,n:1,leap:true},{d:ORTH,n:1,mode:'move'}],
+    move:'Jumps exactly 2 squares diagonally, or steps 1 square straight (cannot capture that way).',ability:'Hopscotch: its diagonal jump goes over any piece.',up:['spirit','skirmisher','sapper']},
+  trapper:{name:'Trapper',tier:1,value:1.5,chill:true,pat:[{d:ALL8,n:1,mode:'move'},{d:ORTH,n:2,mode:'shoot'}],
+    move:'Steps 1 square in any direction, but cannot capture by moving.',ability:'Snare Shot: shoots up to 2 squares straight. If a shield blocks the shot, the target is frozen.',up:['icearcher','falconer','crossbowman']},
+  wisp:{name:'Wisp',tier:1,value:1.3,pat:[{d:ORTH,n:2,ghost:true}],
+    move:'Moves 1 or 2 squares straight.',ability:'Flicker: passes through any piece in its way.',up:['spirit','hexer','shadow']},
+  cub:{name:'Wolf Cub',tier:1,value:1.4,pat:[{d:ORTH,n:1},{d:KN,n:1,leap:true,mode:'cap'}],
+    move:'Moves 1 square straight.',ability:'Pounce: can capture an enemy an L-shape away, leaping over pieces.',up:['direwolf','gladiator','rider']},
+
+  shieldmaiden:{name:'Shieldmaiden',tier:2,value:2.8,shield:1,regen:true,pat:[{d:ALL8,n:1},{d:ORTH,n:2}],
+    move:'Moves 1 square in any direction, or 2 squares straight.',ability:'Valhalla Shield: starts with 1 shield and regains it every 3rd move (Regenerate).',up:['warlord','monk','bastion']},
+  falconer:{name:'Falconer',tier:2,value:2.7,pat:[{d:ALL8,n:1,mode:'move'},{d:DIAG,n:3,mode:'shoot'}],
+    move:'Steps 1 square in any direction, but cannot capture by moving.',ability:'Falcon Strike: shoots any enemy up to 3 squares away diagonally.',up:['ballista','centaur','ranger']},
+  hexer:{name:'Hexer',tier:2,value:2.4,swap:{who:'enemy',r:2,min:2},pat:[{d:ORTH,n:1},{d:DIAG,n:1,mode:'move'}],
+    move:'Moves 1 square straight, or 1 diagonally without capturing.',ability:'Curse Swap: swaps places with an enemy exactly 2 squares away.',up:['necromancer','warlock','reaper']},
+  direwolf:{name:'Dire Wolf',tier:2,value:2.7,leech:true,pat:[{d:KN,n:1,leap:true},{d:ORTH,n:1}],
+    move:'Jumps in an L-shape, or steps 1 square straight.',ability:'Feast: gains a shield (max 3) every time it destroys an enemy.',up:['werewolf','centaur','vampire']},
+  icearcher:{name:'Ice Archer',tier:2,value:2.8,chill:true,pat:[{d:ALL8,n:1,mode:'move'},{d:ORTH,n:3,mode:'shoot'}],
+    move:'Steps 1 square in any direction, but cannot capture by moving.',ability:'Frost Arrow: shoots up to 3 squares straight. Shielded targets it hits are frozen.',up:['ballista','glacier','cryomancer']},
+  spirit:{name:'Spirit',tier:2,value:2.5,pat:[{d:DIAG,n:3,ghost:true},{d:ORTH,n:1}],
+    move:'Moves 1 to 3 squares diagonally, or 1 square straight.',ability:'Ethereal: its diagonal moves pass through pieces.',up:['reaper','monk','phantom']},
+  zealot:{name:'Zealot',tier:2,value:2.4,burst:true,pat:[{d:ALL8,n:1},{d:ORTH,n:2,mode:'cap'}],
+    move:'Moves 1 square in any direction, and captures up to 2 squares straight.',ability:'Fervor: when destroyed, it bursts and hits every enemy next to it.',up:['inquisitor','martyr','monk']},
+  sapper:{name:'Sapper',tier:2,value:2.2,explode:true,pat:[{d:ORTH,n:2}],
+    move:'Moves 1 or 2 squares straight.',ability:'Demolition: when it attacks, it explodes, hitting the target and every enemy next to it. The Sapper is destroyed.',up:['catapult','juggernaut','strider']},
+  gladiator:{name:'Gladiator',tier:2,value:2.7,pierce:true,thorns:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction.',ability:'Arena Born: its attacks ignore shields, and whoever destroys it takes a hit.',up:['inquisitor','warlord','berserker']},
+
+  warlord:{name:'Warlord',tier:3,value:4.8,shield:1,regen:true,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Warcry: starts with 1 shield and regains it every 3rd move (Regenerate).',up:['behemoth','grandmaster','titan']},
+  ballista:{name:'Ballista',tier:3,value:4.4,pat:[{d:ORTH,n:1,mode:'move'},{d:DIAG,n:7,mode:'shoot'}],
+    move:'Steps 1 square straight, but cannot capture by moving.',ability:'Siege Bolt: shoots any enemy along a diagonal at any distance (clear path).',up:['stormlord','archmage','kraken']},
+  necromancer:{name:'Necromancer',tier:3,value:4.2,leech:true,pat:[{d:ALL8,n:1,mode:'move'},{d:ALL8,n:2,mode:'shoot'}],
+    move:'Steps 1 square in any direction, but cannot capture by moving.',ability:'Soul Drain: shoots up to 2 squares in any direction and gains a shield (max 3) per kill.',up:['lich','seraph','stormlord']},
+  werewolf:{name:'Werewolf',tier:3,value:4.4,leech:true,pat:[{d:KN,n:1,leap:true},{d:ALL8,n:2,trample:true}],
+    move:'Jumps in an L-shape, or charges 1 or 2 squares in any direction.',ability:'Frenzy: tramples enemies it charges over and gains a shield per kill.',up:['behemoth','kraken','dragon']},
+  glacier:{name:'Glacier',tier:3,value:4.2,shield:2,freeze:true,pat:[{d:ORTH,n:1}],
+    move:'Moves 1 square straight.',ability:'Ice Wall: starts with 2 shields, and freezes adjacent enemies after it moves.',up:['frostqueen','behemoth','titan']},
+  monk:{name:'Monk',tier:3,value:3.8,mend:true,regen:true,pat:[{d:ALL8,n:1},{d:DIAG,n:2,ghost:true}],
+    move:'Moves 1 square in any direction, or 2 diagonally passing through pieces.',ability:'Inner Peace: blesses adjacent friends with shields after moving, and regenerates its own shield every 3rd move.',up:['seraph','phoenix','grandmaster']},
+  centaur:{name:'Centaur',tier:3,value:4.5,pat:[{d:KN,n:1,leap:true},{d:ORTH,n:3,mode:'shoot'}],
+    move:'Jumps in an L-shape.',ability:'Horse Archer: shoots any enemy up to 3 squares away in a straight line, without moving.',up:['grandmaster','stormlord','valkyrie']},
+  inquisitor:{name:'Inquisitor',tier:3,value:4.3,pierce:true,ward:true,pat:[{d:ORTH,n:3},{d:DIAG,n:1}],
+    move:'Moves 1 to 3 squares straight, or 1 diagonally.',ability:'Judgment: its attacks ignore shields, and it can never be frozen (Ward).',up:['seraph','valkyrie','grandmaster']},
+  reaper:{name:'Reaper',tier:3,value:4.3,leech:true,pat:[{d:ORTH,n:3,ghost:true},{d:DIAG,n:1}],
+    move:'Moves 1 to 3 squares straight, or 1 diagonally.',ability:'Harvest: its straight moves pass through pieces, and it gains a shield per kill.',up:['kraken','lich','frostqueen']},
+  strider:{name:'Strider',tier:3,value:4,pat:[{d:ZEBRA,n:1,leap:true},{d:TWO,n:1,leap:true}],
+    move:'Jumps 3 one way and 2 to the side, or exactly 2 squares in any direction.',ability:'Long Legs: every move is a jump over pieces.',up:['grandmaster','dragon','kraken']},
+
+  frostqueen:{name:'Frost Queen',tier:4,value:8,freeze:true,ward:true,chill:true,pat:[{d:ALL8,n:3}],
+    move:'Moves 1 to 3 squares in any direction.',ability:'Eternal Winter: freezes adjacent enemies after moving, freezes shielded targets it hits, and can never be frozen.',up:[]},
+  behemoth:{name:'Behemoth',tier:4,value:8,shield:2,thorns:true,pat:[{d:ALL8,n:2,trample:true}],
+    move:'Charges 1 or 2 squares in any direction.',ability:'Stampede: tramples enemies, starts with 2 shields, and whoever destroys it takes a hit.',up:[]},
+  seraph:{name:'Seraph',tier:4,value:8,mend:true,rebirth:true,pat:[{d:ALL8,n:3,ghost:true}],
+    move:'Flies 1 to 3 squares in any direction, through pieces.',ability:'Divine Grace: blesses adjacent friends with shields, and rises again once when destroyed.',up:[]},
+  kraken:{name:'Kraken',tier:4,value:8.5,leech:true,pat:[{d:ORTH,n:7,trample:true},{d:DIAG,n:2}],
+    move:'Charges any distance straight, or moves 1 or 2 diagonally.',ability:'Depths: tramples every enemy in a straight line and gains a shield per kill.',up:[]},
+  grandmaster:{name:'Grandmaster',tier:4,value:9.5,pat:[{d:ALL8,n:7},{d:KN,n:1,leap:true}],
+    move:'Slides any distance in any direction, or jumps in an L-shape.',ability:'Checkmate: moves like a Sovereign and leaps like a Rider.',up:[]},
+  stormlord:{name:'Storm Lord',tier:4,value:8.5,splash:true,chill:true,pat:[{d:ALL8,n:1,mode:'move'},{d:ALL8,n:5,mode:'shoot'}],
+    move:'Steps 1 square in any direction, but cannot capture by moving.',ability:'Tempest: shoots up to 5 squares in any direction. The blast hits every enemy next to the target, and freezes shielded targets.',up:[]},
 };
+// extra promotion paths so old pieces can reach the new ones
+[['acolyte','zealot'],['militia','shieldmaiden'],['cryomancer','frostqueen'],['juggernaut','behemoth'],['lancer','grandmaster'],['vampire','kraken'],['sniper','stormlord'],['cleric','seraph'],['golem','behemoth'],['ranger','stormlord']].forEach(([a,b])=>TYPES[a].up.push(b));
 const COST={2:3,3:6,4:10};
-const recruitCost=t=>Math.ceil(3+TYPES[t].value);
+const recruitCost=t=>Math.max(1,Math.ceil(3+TYPES[t].value)-(save&&save.buffs.includes('charter')?2:0));
+const promoCost=t=>Math.max(1,COST[TYPES[t].tier]-(save&&save.buffs.includes('charter')?2:0));
 const PERKS={
   armor:{name:'Armor',max:2,cost:4,desc:'+1 starting shield.'},
   reach:{name:'Reach',max:1,cost:5,desc:'+1 range on all step and slide moves (not jumps).'},
@@ -565,7 +679,19 @@ const PERKS={
   thorns:{name:'Thorns',max:1,cost:5,desc:'Whoever destroys it takes a hit.'},
   chill:{name:'Chill',max:1,cost:5,desc:'Enemies it hits but does not destroy get frozen.'},
   rebirth:{name:'Rebirth',max:1,cost:9,desc:'The first time it is destroyed, it rises again on its starting row.'},
+  leap2:{name:'Spring Boots',max:1,cost:5,desc:'Can also jump exactly 2 squares straight, over any piece.'},
+  horse:{name:'Horsemanship',max:1,cost:7,desc:'Can also jump in an L-shape, like a Rider.'},
+  sling:{name:'Sling',max:1,cost:6,desc:'Can also shoot an enemy up to 2 squares away in a straight line, without moving.'},
+  phase:{name:'Phase Cloak',max:1,cost:7,desc:'Its step and slide moves pass through pieces.'},
+  cleave:{name:'Cleave',max:1,cost:10,desc:'Its attacks also hit every enemy next to the target (splash).'},
+  frost:{name:'Frost Aura',max:1,cost:8,desc:'After it moves, every adjacent enemy is frozen.'},
+  bless:{name:'Blessing',max:1,cost:6,desc:'After it moves, adjacent friends without a shield gain one.'},
+  blink:{name:'Blink Rune',max:1,cost:6,desc:'Can teleport to any empty square next to a friendly piece.'},
+  lastlight:{name:'Last Light',max:1,cost:5,desc:'When destroyed, it bursts and hits every adjacent enemy.'},
+  regen:{name:'Regenerate',max:1,cost:7,desc:'Every 3rd move it makes, it regains a shield if it has none.'},
 };
+// perk key -> engine flag on the piece
+const PERK_FLAG={pierce:'pierce',leech:'leech',thorns:'thorns',chill:'chill',rebirth:'rebirth',leap2:'leap2',horse:'horse',sling:'sling',phase:'phase',cleave:'splash',frost:'freeze',bless:'mend',blink:'blink',lastlight:'burst',regen:'regen'};
 const ABUFFS={
   rally:{name:'Rally Swap',cost:12,desc:'Every one of your pieces can swap places with an adjacent friendly piece as its move.'},
   haste:{name:'Forced March',cost:10,desc:'All your Tier I pieces get +1 range on step and slide moves.'},
@@ -575,6 +701,16 @@ const ABUFFS={
   barracks:{name:'Expanded Barracks',cost:12,desc:'Army size limit goes from 10 to 16 pieces.'},
   bounty:{name:'War Chest',cost:10,desc:'+3 coins for every victory.'},
   phoenixbanner:{name:'Phoenix Banner',cost:20,desc:'At the start of each battle, your most valuable piece gains Rebirth.'},
+  ward:{name:'Warm Cloaks',cost:14,desc:'None of your pieces can ever be frozen.'},
+  plunder:{name:'Plunder',cost:12,desc:'Earn +1 coin for every enemy piece you destroy in campaign battles, even if you lose.'},
+  veterans:{name:'Veterans',cost:16,desc:'All your Tier II pieces start with +1 shield.'},
+  elite:{name:'Elite Guard',cost:22,desc:'All your Tier III and Tier IV pieces start with +1 shield.'},
+  cavalry:{name:'Cavalry Drill',cost:14,desc:'All your Tier I pieces can also jump in an L-shape.'},
+  steel:{name:'Sharpened Steel',cost:18,desc:'All your Tier I pieces\' attacks ignore shields.'},
+  frostammo:{name:'Frost Ammo',cost:12,desc:'All your shooting pieces freeze shielded targets they hit (Chill).'},
+  martyroath:{name:'Martyrs\' Oath',cost:10,desc:'All your Tier I pieces burst when destroyed, hitting adjacent enemies (Last Light).'},
+  grandarmy:{name:'Grand Army',cost:25,req:['barracks','deep'],desc:'Army size limit goes up to 20 pieces. Needs Expanded Barracks and Deep Deployment.'},
+  charter:{name:'Royal Charter',cost:15,desc:'Recruiting and promoting pieces costs 2 coins less.'},
 };
 const FAIR=['sovereign','lancer','cryomancer','rider','golem','archer','bomber','squire','pikeman','militia'];
 const S1='<svg viewBox="0 0 48 48" fill="currentColor">', S2='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">', E='</svg>';
@@ -644,6 +780,37 @@ const ICON={
   dragon:S1+'<path d="M24 3 L30 16 L45 12 L36 24 L45 36 L30 32 L24 45 L18 32 L3 36 L12 24 L3 12 L18 16 Z"/>'+E,
   valkyrie:S1+'<path d="M16 18 C16 10 32 10 32 18 V31 H16 Z"/><path d="M16 22 C8 18 6 10 2 5 C4 16 6 25 16 29 Z M32 22 C40 18 42 10 46 5 C44 16 42 25 32 29 Z"/><rect x="14" y="33" width="20" height="9" rx="2"/>'+E,
   chronomancer:S1+'<path d="M10 4 H38 V8 L27 24 L38 40 V44 H10 V40 L21 24 L10 8 Z"/>'+E,
+
+  shieldbearer:S1+'<path fill-rule="evenodd" d="M24 4 L40 10 V22 C40 33 33 40 24 44 C15 40 8 33 8 22 V10 Z M22 13 H26 V20 H33 V24 H26 V34 H22 V24 H15 V20 H22 Z"/>'+E,
+  scamp:S1+'<path d="M8 30 L14 9 L24 22 L34 9 L40 30 Z"/><circle cx="14" cy="8" r="3.5"/><circle cx="34" cy="8" r="3.5"/><rect x="8" y="32" width="32" height="8" rx="3"/>'+E,
+  trapper:S2+'<circle cx="24" cy="24" r="13"/><path d="M24 4 V14 M24 34 V44 M4 24 H14 M34 24 H44"/>'+E,
+  wisp:S1+'<path d="M24 4 C30 14 38 18 38 29 C38 38 31 44 24 44 C17 44 10 38 10 29 C10 22 15 19 17 12 C19 18 21 20 23 20 C24 14 22 9 24 4 Z"/>'+E,
+  cub:S1+'<circle cx="13" cy="19" r="4.5"/><circle cx="21" cy="11" r="4.5"/><circle cx="31" cy="11" r="4.5"/><circle cx="37" cy="19" r="4.5"/><path d="M24 22 C33 22 38 32 36 37 C34 42 28 40 24 40 C20 40 14 42 12 37 C10 32 15 22 24 22 Z"/>'+E,
+  shieldmaiden:S1+'<path fill-rule="evenodd" d="M24 5 A19 19 0 1 0 24 43 A19 19 0 1 0 24 5 Z M24 12 A12 12 0 1 1 24 36 A12 12 0 1 1 24 12 Z"/><circle cx="24" cy="24" r="6"/>'+E,
+  falconer:S1+'<path d="M4 18 C12 14 18 16 24 22 C30 16 36 14 44 18 C38 20 32 24 28 30 L30 40 L24 36 L18 40 L20 30 C16 24 10 20 4 18 Z"/>'+E,
+  hexer:S1+'<path fill-rule="evenodd" d="M24 4 L41 14 V34 L24 44 L7 34 V14 Z M24 15 A9 9 0 1 0 24 33 A9 9 0 1 0 24 15 Z"/><circle cx="24" cy="24" r="4"/>'+E,
+  direwolf:S1+'<path d="M8 6 L18 16 H30 L40 6 L38 24 L32 34 L24 42 L16 34 L10 24 Z"/>'+E,
+  icearcher:S2+'<path d="M24 4 V44 M7 14 L41 34 M7 34 L41 14 M18 8 L24 13 L30 8 M18 40 L24 35 L30 40"/>'+E,
+  spirit:S1+'<path d="M10 42 V20 C10 11 16 5 24 5 C32 5 38 11 38 20 V42 L33 37 L28 42 L24 37 L20 42 L15 37 Z"/>'+E,
+  zealot:S1+'<path d="M24 3 C29 9 32 12 32 17 C32 22 28 25 24 25 C20 25 16 22 16 17 C16 13 20 10 24 3 Z"/><rect x="21" y="25" width="6" height="19" rx="2"/><rect x="15" y="25" width="18" height="4" rx="2"/>'+E,
+  sapper:S1+'<path d="M5 17 C13 6 35 6 43 17 C35 12 13 12 5 17 Z"/><rect x="22" y="10" width="4" height="34" rx="2"/>'+E,
+  gladiator:S1+'<path d="M10 22 C10 12 16 6 24 6 C32 6 38 12 38 22 V40 H28 V26 H20 V40 H10 Z"/><rect x="22" y="1" width="4" height="9" rx="2"/>'+E,
+  warlord:S1+'<rect x="8" y="4" width="4" height="40" rx="2"/><path d="M12 6 H41 L34 15 L41 24 H12 Z"/>'+E,
+  ballista:S2+'<path d="M6 18 C16 8 32 8 42 18"/><path d="M24 10 V44"/><path d="M17 17 L24 9 L31 17"/>'+E,
+  necromancer:S1+'<path fill-rule="evenodd" d="M24 4 C35 4 42 11 42 21 C42 28 38 32 35 33 V40 H13 V33 C10 32 6 28 6 21 C6 11 13 4 24 4 Z M11 21 A5 5 0 1 0 21 21 A5 5 0 1 0 11 21 Z M27 21 A5 5 0 1 0 37 21 A5 5 0 1 0 27 21 Z"/><rect x="17" y="41" width="14" height="4" rx="1.5"/>'+E,
+  werewolf:S1+'<path d="M30 4 A20 20 0 1 0 44 30 A16 16 0 1 1 30 4 Z"/>'+E,
+  glacier:S1+'<path d="M4 42 L16 16 L22 26 L30 8 L44 42 Z"/>'+E,
+  monk:S1+'<path fill-rule="evenodd" d="M24 4 C34 4 40 12 40 22 V44 H8 V22 C8 12 14 4 24 4 Z M24 14 C29 14 31 18 31 23 C31 28 28 30 24 30 C20 30 17 28 17 23 C17 18 19 14 24 14 Z"/>'+E,
+  centaur:S2+'<path d="M12 42 V22 C12 12 18 6 24 6 C30 6 36 12 36 22 V42"/><path d="M8 42 H16 M32 42 H40"/>'+E,
+  inquisitor:S1+'<rect x="9" y="6" width="30" height="13" rx="2.5"/><rect x="21" y="18" width="6" height="26" rx="2"/>'+E,
+  reaper:S2+'<path d="M14 44 L30 6"/><path d="M30 6 C38 8 44 14 44 23 C38 16 32 14 25 15"/>'+E,
+  strider:S1+'<path d="M14 4 H28 V28 L41 32 C43 33 44 35 44 38 V42 H8 V36 L14 30 Z"/>'+E,
+  frostqueen:S1+'<path d="M6 15 L14 25 L18 11 L24 23 L30 11 L34 25 L42 15 L38 36 H10 Z"/><path d="M24 1 L27 5 L24 9 L21 5 Z"/><rect x="10" y="38" width="28" height="5" rx="1.5"/>'+E,
+  behemoth:S1+'<path d="M4 6 C8 16 14 18 18 18 H30 C34 18 40 16 44 6 C44 18 40 24 36 26 V36 L30 44 H18 L12 36 V26 C8 24 4 18 4 6 Z"/>'+E,
+  seraph:S1+'<path d="M24 17 C30 21 36 15 46 9 C44 23 36 31 24 33 C12 31 4 23 2 9 C12 15 18 21 24 17 Z"/><ellipse cx="24" cy="7" rx="8" ry="3"/><path d="M19 33 H29 L27 44 H21 Z"/>'+E,
+  kraken:S1+'<path d="M24 4 C33 4 38 10 38 18 C38 22 36 24 34 26 C38 32 44 34 44 40 C38 40 34 36 32 32 C32 38 30 42 28 44 C26 40 26 36 24 32 C22 36 22 40 20 44 C18 42 16 38 16 32 C14 36 10 40 4 40 C4 34 10 32 14 26 C12 24 10 22 10 18 C10 10 15 4 24 4 Z"/>'+E,
+  grandmaster:S1+'<path d="M24 3 L29 17 L44 17 L32 26 L37 41 L24 32 L11 41 L16 26 L4 17 L19 17 Z"/>'+E,
+  stormlord:S1+'<path d="M28 2 L8 28 H22 L18 46 L40 18 H26 Z"/>'+E,
 };
 const NAMES=['Aldric','Brynn','Cedric','Dagny','Elric','Freya','Gareth','Hilde','Ivor','Juno','Kael','Lyra','Magnus','Nyx','Osric','Petra','Quill','Rowan','Sable','Tamsin','Ulric','Vesper','Wren','Xander','Yara','Zephyr','Bram','Cora','Dorian','Esme','Finn','Greta','Hale','Iris','Jory','Kestrel','Leif','Mira','Nolan','Orla'];
 const BOTNAMES=['Unit-7','Cog','Bolt','Rivet','Sprocket','Gizmo','Widget','Piston','Gear','Diode','Servo','Flux','Volt','Ratchet','Axle','Pixel'];
@@ -658,9 +825,10 @@ const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function freshSave(){return{coins:0,level:1,wins:0,losses:0,name:'Player',buffs:[],army:[{uid:uid(),type:'squire',name:pick(NAMES),perks:{}}]}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('chessest-save'));if(s&&Array.isArray(s.army)&&s.army.length){s.buffs=s.buffs||[];s.army=s.army.filter(u=>TYPES[u.type]);s.army.forEach(u=>u.perks=u.perks||{});if(s.army.length)return s}}catch(e){}return freshSave()}
-let save=loadSave();
+var save=null;save=loadSave();
 const hasBuff=k=>save.buffs.includes(k);
-const maxArmy=()=>hasBuff('barracks')?16:10;
+const sizeLimit=b=>Math.min(b.includes('grandarmy')?20:b.includes('barracks')?16:10,(b.includes('deep')?3:2)*8);
+const maxArmy=()=>sizeLimit(save.buffs);
 const deployRows=(buffs=save.buffs)=>buffs.includes('deep')?[7,6,5]:[7,6];
 const lvOf=u=>Object.values(u.perks||{}).reduce((a,b)=>a+b,0);
 const shieldOf=u=>(TYPES[u.type].shield||0)+((u.perks&&u.perks.armor)||0);
@@ -701,15 +869,18 @@ function botArmy(level){
     if(!opts.length)break;opts.sort((a,b)=>TYPES[b].value-TYPES[a].value);
     const t=opts[Math.floor(rng()*Math.min(4,opts.length))];arr.push(t);budget-=TYPES[t].value}
   if(!arr.length)arr.push('squire');
-  const names=[...BOTNAMES];const pk=['armor','reach','agility','pierce','leech','thorns','chill'];
+  const names=[...BOTNAMES,'Cinder','Nail','Spool','Tack','Grit'];const pk=['armor','reach','agility','pierce','leech','thorns','chill','sling','lastlight','regen','bless','leap2'];
   const nPerks=level>=5?Math.min(3,Math.floor((level-3)/2)):0;
   return arr.map(t=>{const perks={};for(let i=0;i<nPerks;i++){const k=pk[Math.floor(rng()*pk.length)];perks[k]=Math.min(PERKS[k].max,(perks[k]||0)+1)}
     return{type:t,name:names.splice(Math.floor(rng()*names.length),1)[0],perks}});
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
-function openModal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('open')}
+function openModal(html,cls){const m=$('#mbox');m.className='mbox'+(cls?' '+cls:'');m.innerHTML=html;$('#modal').classList.add('open')}
 function closeModal(){$('#modal').classList.remove('open')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  if($('#modal').classList.contains('open')){closeModal();return}
+  const cur=document.querySelector('.screen.active');if(cur&&cur.id!=='menu'&&cur.id!=='game')goMenu()});
 
 /* ---- sound: everything is synthesized with WebAudio, no files needed ---- */
 let AC=null,MASTER=null,NOISE=null,soundOn=localStorage.getItem('chessest-sound')!=='off';
@@ -798,11 +969,11 @@ function dismiss(id){const u=save.army.find(x=>x.uid===id);if(confirm(`Dismiss $
 function openUpgrade(id){
   const u=save.army.find(x=>x.uid===id);const T=TYPES[u.type];
   openModal(`<h2>Promote ${esc(u.name)}</h2><p class="lead">Currently a ${T.name}. Choose a new path. Upgrades bought in the shop stay with the piece. You have <b style="color:var(--gold)">◆${save.coins}</b>.</p>
-  ${T.up.map(t=>{const N=TYPES[t],c=COST[N.tier];return `<div class="opt">${tok(t,'w','lg',N.shield)}<div class="grow"><h3>${N.name}${tierTag(N.tier)}</h3><div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
-    <div style="margin-top:10px"><button class="btn sm primary" ${save.coins<c?'disabled':''} onclick="doUpgrade('${id}','${t}')">Promote <span class="cost">◆${c}</span></button></div></div></div>`}).join('')}
-  <div class="btns"><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+  <div class="optgrid">${T.up.map(t=>{const N=TYPES[t],c=promoCost(t);return `<div class="opt">${tok(t,'w','lg',N.shield)}<div class="grow"><h3>${N.name}${tierTag(N.tier)}</h3><div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
+    <div style="margin-top:10px"><button class="btn sm primary" ${save.coins<c?'disabled':''} onclick="doUpgrade('${id}','${t}')">Promote <span class="cost">◆${c}</span></button></div></div></div>`}).join('')}</div>
+  <div class="btns"><button class="btn" onclick="closeModal()">Cancel</button></div>`,'compact');
 }
-function doUpgrade(id,t){const u=save.army.find(x=>x.uid===id);const c=COST[TYPES[t].tier];if(save.coins<c)return;save.coins-=c;u.type=t;persist();closeModal();renderBarracks();SFX.win();toast(`${u.name} is now a ${TYPES[t].name}!`)}
+function doUpgrade(id,t){const u=save.army.find(x=>x.uid===id);const c=promoCost(t);if(save.coins<c)return;save.coins-=c;u.type=t;persist();closeModal();renderBarracks();SFX.win();toast(`${u.name} is now a ${TYPES[t].name}!`)}
 
 /* ---- Shop ---- */
 let shopTab='recruit',shopSel=null;
@@ -815,7 +986,7 @@ function renderShop(){
   const B=$('#shopBody');
   if(shopTab==='recruit'){
     const full=save.army.length>=maxArmy();
-    B.innerHTML=`${full?`<div class="card" style="margin-bottom:14px;color:var(--muted)">Your army is full (${maxArmy()}). ${hasBuff('barracks')?'':'Buy <b>Expanded Barracks</b> in Army Buffs to raise the limit to 16.'}</div>`:''}
+    B.innerHTML=`${full?`<div class="card" style="margin-bottom:14px;color:var(--muted)">Your army is full (${maxArmy()}). ${hasBuff('grandarmy')?'':hasBuff('barracks')?'Buy <b>Grand Army</b> in Army Buffs to raise the limit to 20.':'Buy <b>Expanded Barracks</b> in Army Buffs to raise the limit to 16.'}</div>`:''}
     <div class="units">${Object.keys(TYPES).filter(t=>TYPES[t].tier===1).map(t=>{const T=TYPES[t],c=recruitCost(t);return `<div class="card unit">
       <div class="unit-top">${tok(t,'w','lg',T.shield)}<div><div class="uname" style="cursor:default">${T.name}</div><div class="utype">Recruit${tierTag(1)}</div></div></div>
       <div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
@@ -825,17 +996,17 @@ function renderShop(){
     const u=save.army.find(x=>x.uid===shopSel);
     B.innerHTML=`<div class="strip" style="margin-bottom:18px">${save.army.map(x=>`<div class="mini-unit click ${x.uid===shopSel?'on':''}" onclick="shopSel='${x.uid}';renderShop()">${tok(x.type,'w','',shieldOf(x),lvOf(x))}<div><div class="n">${esc(x.name)}</div><div class="t">${TYPES[x.type].name} · ★${lvOf(x)}</div></div></div>`).join('')}</div>
     <div class="card"><div class="unit-top">${tok(u.type,'w','lg',shieldOf(u),lvOf(u))}<div><div class="uname" style="cursor:default">${esc(u.name)}</div><div class="utype">${TYPES[u.type].name} · Upgrade level ★${lvOf(u)}</div></div></div>
-    ${Object.keys(PERKS).map(k=>{const P=PERKS[k],own=u.perks[k]||0,c=P.cost*(own+1),max=own>=P.max;
+    <div class="perkgrid">${Object.keys(PERKS).map(k=>{const P=PERKS[k],own=u.perks[k]||0,c=P.cost*(own+1),max=own>=P.max;
       return `<div class="perkrow"><div><h5>${P.name}<span class="pips">${Array.from({length:P.max},(_,i)=>`<i class="${i<own?'on':''}"></i>`).join('')}</span></h5><p>${P.desc}</p></div>
-      ${max?'<span class="owned">✓ Maxed</span>':`<button class="btn sm primary" ${save.coins<c?'disabled':''} onclick="buyPerk('${u.uid}','${k}')">Buy <span class="cost">◆${c}</span></button>`}</div>`}).join('')}</div>`;
+      ${max?'<span class="owned">✓ Maxed</span>':`<button class="btn sm primary" ${save.coins<c?'disabled':''} onclick="buyPerk('${u.uid}','${k}')">Buy <span class="cost">◆${c}</span></button>`}</div>`}).join('')}</div></div>`;
   }else{
     B.innerHTML=`<div class="shop-grid">${Object.keys(ABUFFS).map(k=>{const A=ABUFFS[k],own=hasBuff(k);return `<div class="card"><span class="tag">Army buff</span><h3 style="margin-bottom:6px">${A.name}</h3><p class="desc" style="min-height:62px">${A.desc}</p>
-      <div style="margin-top:12px">${own?'<span class="owned">✓ Owned</span>':`<button class="btn sm primary" ${save.coins<A.cost?'disabled':''} onclick="buyBuff('${k}')">Buy <span class="cost">◆${A.cost}</span></button>`}</div></div>`}).join('')}</div>`;
+      <div style="margin-top:12px">${own?'<span class="owned">✓ Owned</span>':(A.req||[]).some(r=>!hasBuff(r))?`<span class="desc" style="color:var(--muted)">🔒 Needs ${A.req.filter(r=>!hasBuff(r)).map(r=>ABUFFS[r].name).join(' + ')}</span>`:`<button class="btn sm primary" ${save.coins<A.cost?'disabled':''} onclick="buyBuff('${k}')">Buy <span class="cost">◆${A.cost}</span></button>`}</div></div>`}).join('')}</div>`;
   }
 }
 function recruit(t){const c=recruitCost(t);if(save.coins<c||save.army.length>=maxArmy())return;save.coins-=c;const u={uid:uid(),type:t,name:unusedName(),perks:{}};save.army.push(u);persist();renderShop();SFX.buy();toast(`${u.name} the ${TYPES[t].name} joins your army!`)}
 function buyPerk(id,k){const u=save.army.find(x=>x.uid===id);const own=u.perks[k]||0;const c=PERKS[k].cost*(own+1);if(own>=PERKS[k].max||save.coins<c)return;save.coins-=c;u.perks[k]=own+1;persist();renderShop();SFX.buy();toast(`${u.name} gained ${PERKS[k].name}! (★${lvOf(u)})`)}
-function buyBuff(k){const A=ABUFFS[k];if(hasBuff(k)||save.coins<A.cost)return;save.coins-=A.cost;save.buffs.push(k);persist();renderShop();SFX.buy();toast(`Army buff unlocked: ${A.name}`)}
+function buyBuff(k){const A=ABUFFS[k];if(hasBuff(k)||save.coins<A.cost||(A.req||[]).some(r=>!hasBuff(r)))return;save.coins-=A.cost;save.buffs.push(k);persist();renderShop();SFX.buy();toast(`Army buff unlocked: ${A.name}`)}
 
 /* ---- Formation ---- */
 let fSel=null;
@@ -894,6 +1065,8 @@ function rulesHTML(){const R=(t,d)=>`<p><b>${t}:</b> ${d}</p>`;return `<div clas
   ${R('Blink','Teleports to any empty square next to a friendly piece.')}
   ${R('Swap','Trades places with another piece. Click the dashed blue target.')}
   ${R('Rebirth','Returns once to its starting row when destroyed.')}
+  ${R('Regenerate','Every 3rd move the piece makes, it regains a shield if it has none.')}
+  ${R('Ward','Can never be frozen.')}
   ${R('Upgrade level ★','The number of shop upgrades bought for that piece.')}
   </div></div>`}
 
@@ -905,10 +1078,14 @@ function at(s,r,c){return s.pieces.find(p=>p.r===r&&p.c===c)}
 function grid(s){const g=new Array(64).fill(null);for(const p of s.pieces)g[p.r*8+p.c]=p;return g}
 const patCache=new Map();
 function basePats(p){
-  const T=TYPES[p.type],rg=(p.x&&p.x.range)||0,st=!!(p.x&&p.x.step);
-  if(!rg&&!st)return T.pat;
-  const key=p.type+'|'+rg+'|'+st;let v=patCache.get(key);
-  if(!v){v=T.pat.map(pt=>(!pt.leap&&pt.n&&pt.n<7)?{...pt,n:Math.min(7,pt.n+rg)}:pt);if(st)v=v.concat([{d:ALL8,n:1}]);patCache.set(key,v)}
+  const T=TYPES[p.type],x=p.x||{},rg=x.range||0,st=!!x.step;
+  if(!rg&&!st&&!x.leap2&&!x.horse&&!x.sling&&!x.phase)return T.pat;
+  const key=p.type+'|'+rg+'|'+st+'|'+!!x.leap2+!!x.horse+!!x.sling+!!x.phase;let v=patCache.get(key);
+  if(!v){v=T.pat.map(pt=>(!pt.leap&&pt.n&&pt.n<7)?{...pt,n:Math.min(7,pt.n+rg)}:pt);if(st)v=v.concat([{d:ALL8,n:1}]);
+    if(x.leap2)v=v.concat([{d:TWO_O,n:1,leap:true}]);if(x.horse)v=v.concat([{d:KN,n:1,leap:true}]);
+    if(x.phase)v=v.map(pt=>(!pt.leap&&pt.mode!=='shoot'&&pt.mode!=='hop')?{...pt,ghost:true}:pt);
+    if(x.sling)v=v.concat([{d:ORTH,n:2,mode:'shoot'}]);
+    patCache.set(key,v)}
   return v;
 }
 function patsOf(p,g){
@@ -975,7 +1152,7 @@ function applyMove(s,m){
       if(has(p,'leech')&&alive(p)&&p.shield<3){p.shield++;ev.push({k:'leech',t:p,r:p.r,c:p.c})}
       if(has(t,'burst')){ev.push({k:'burst',t,r,c});for(const q of s.pieces.slice())if(q.side!==t.side&&Math.max(Math.abs(q.r-r),Math.abs(q.c-c))<=1)plain(q)}
       if(has(t,'thorns')&&alive(p)){ev.push({k:'thorns',t,r:p.r,c:p.c});plain(p)}
-    }else if(has(p,'chill')&&alive(t)&&!t.immune&&!t.frozen){t.frozen=true;ev.push({k:'chill',t,r:t.r,c:t.c})}
+    }else if(has(p,'chill')&&alive(t)&&!t.immune&&!t.frozen&&!has(t,'ward')){t.frozen=true;ev.push({k:'chill',t,r:t.r,c:t.c})}
     return k;
   };
   if(m.kind==='swap'){const f=s.pieces.find(x=>x.id===m.with);const r=p.r,c=p.c;p.r=f.r;p.c=f.c;f.r=r;f.c=c;ev.push({k:'swap',t:f})}
@@ -984,15 +1161,16 @@ function applyMove(s,m){
     const t=at(s,m.r,m.c);
     if(t&&t.side!==side){
       const k=strike(t);
-      if(T.splash||T.explode)for(const q of s.pieces.slice())if(q!==t&&q.side!==side&&cheb(q,m)<=1)strike(q);
+      if(has(p,'splash')||T.explode)for(const q of s.pieces.slice())if(q!==t&&q.side!==side&&cheb(q,m)<=1)strike(q);
       if(T.explode){if(alive(p)){ev.push({k:'boom',t:p,r:p.r,c:p.c});s.pieces=s.pieces.filter(x=>x!==p)}}
       else if(!m.shoot&&k!=='shield'&&alive(p)&&!at(s,m.r,m.c)){p.r=m.r;p.c=m.c}
     }else if(!t&&alive(p)){p.r=m.r;p.c=m.c}
   }
   endTurn(s,side);
   if(alive(p)){
-    if(has(p,'freeze')){let n=0;for(const q of s.pieces)if(q.side!==side&&cheb(q,p)<=1&&!q.immune&&!q.frozen){q.frozen=true;n++}if(n)ev.push({k:'freeze',n,r:p.r,c:p.c})}
+    if(has(p,'freeze')){let n=0;for(const q of s.pieces)if(q.side!==side&&cheb(q,p)<=1&&!q.immune&&!q.frozen&&!has(q,'ward')){q.frozen=true;n++}if(n)ev.push({k:'freeze',n,r:p.r,c:p.c})}
     if(has(p,'mend')){let n=0;for(const q of s.pieces)if(q.side===side&&q!==p&&cheb(q,p)<=1&&!(q.shield>0)){q.shield=1;n++}if(n)ev.push({k:'mend',n,r:p.r,c:p.c})}
+    if(has(p,'regen')){p.rg=(p.rg||0)+1;if(p.rg>=3){p.rg=0;if(!(p.shield>0)){p.shield=1;ev.push({k:'regen',t:p,r:p.r,c:p.c})}}}
   }
   s.since=ev.some(e=>e.k==='capture'||e.k==='shield'||e.k==='reborn'||e.k==='boom')?0:s.since+1;
   s.turn=opp(side);
@@ -1010,7 +1188,7 @@ function buildState(W,B){
   const pieces=[];
   [[W,'w'],[B,'b']].forEach(([S,side])=>{
     const buffs=S.buffs||[],bs=new Set(buffs),rows=deployRows(buffs),front=rows[rows.length-1];
-    const army=(S.army||[]).slice(0,bs.has('barracks')?16:10);
+    const army=(S.army||[]).slice(0,sizeLimit(buffs));
     const taken=new Set(),place=army.map(u=>{const ps=u.pos;
       if(ps&&rows.includes(ps.r)&&ps.c>=0&&ps.c<8&&!taken.has(ps.r*8+ps.c)){taken.add(ps.r*8+ps.c);return[u,ps.r,ps.c]}return[u,null,null]});
     const slots=autoSlots(rows);
@@ -1018,13 +1196,20 @@ function buildState(W,B){
     let best=null;
     place.forEach(([u,r,c],i)=>{
       const T=TYPES[u.type],pk=u.perks||{},x={};
-      for(const k of ['pierce','leech','thorns','chill','rebirth'])if(pk[k])x[k]=true;
+      for(const k in PERK_FLAG)if(pk[k])x[PERK_FLAG[k]]=true;
       if(pk.reach)x.range=1;if(pk.agility)x.step=true;
       if(bs.has('haste')&&T.tier===1)x.range=(x.range||0)+1;
       if(bs.has('rally'))x.rally=true;
+      if(bs.has('ward'))x.ward=true;
+      if(bs.has('cavalry')&&T.tier===1)x.horse=true;
+      if(bs.has('steel')&&T.tier===1)x.pierce=true;
+      if(bs.has('martyroath')&&T.tier===1)x.burst=true;
+      if(bs.has('frostammo')&&T.pat.some(pt=>pt.mode==='shoot'||pt.stay))x.chill=true;
       let sh=(T.shield||0)+(pk.armor||0);
       if(bs.has('vanguard')&&r===front)sh++;
       if(bs.has('rations')&&T.tier===1)sh++;
+      if(bs.has('veterans')&&T.tier===2)sh++;
+      if(bs.has('elite')&&T.tier>=3)sh++;
       const R=side==='w'?r:7-r,C=side==='w'?c:7-c;
       const lv=Object.values(pk).reduce((a,b)=>a+b,0);
       const piece={id:side+i,type:u.type,name:String(u.name).slice(0,16),side,r:R,c:C,hr:R,hc:C,shield:sh,x,lv};
@@ -1075,7 +1260,9 @@ function botPick(s,level){
   const noise=Math.max(.35,1.4-level*.1);
   ms.sort((x,y)=>(y.val||0)-(x.val||0));
   let best=ms[0],bv=-Infinity;
-  for(const m of ms){const c=clone(s);applyMove(c,m);const v=-negamax(c,depth-1,-Infinity,Infinity)+Math.random()*noise;if(v>bv){bv=v;best=m}}
+  // time budget: big armies can make the search slow, so stop after ~400ms and play the best move found so far
+  const t0=Date.now();
+  for(const m of ms){if(Date.now()-t0>400)break;const c=clone(s);applyMove(c,m);const v=-negamax(c,depth-1,-Infinity,Infinity)+Math.random()*noise;if(v>bv){bv=v;best=m}}
   return best;
 }
 
@@ -1148,7 +1335,7 @@ function makeMove(m,remote){
   if(mv.shoot&&from){sounds.add('shoot');vis.push(()=>bolt(from,{r:mv.r,c:mv.c},side==='w'?'#ffd98a':'#ff8a5c'))}
   for(const e of res.ev){
     const nm=e.t?`<b>${esc(e.t.name)}</b> the ${TYPES[e.t.type].name}`:'';
-    if(e.k==='capture'){G.caps[opp(e.t.side)].push(e.t.type);addLog(`✖ ${nm} is destroyed`,'x');sounds.add('cap');fx.push([e.r,e.c,'Destroyed!']);
+    if(e.k==='capture'){G.caps[opp(e.t.side)].push(e.t.type);if(G.mode==='bot'&&e.t.side!==G.my&&hasBuff('plunder'))G.plunder=(G.plunder||0)+1;addLog(`✖ ${nm} is destroyed`,'x');sounds.add('cap');fx.push([e.r,e.c,'Destroyed!']);
       vis.push(()=>impact(e.r,e.c,e.t.side==='w'?'#fff4dc':'#9aa6bd',hitDelay))}
     else if(e.k==='shield'){addLog(`🛡 ${nm}'s shield absorbs the hit`,'s');sounds.add('shield');fx.push([e.r,e.c,'🛡 Blocked!']);bumps.push(e.t.id);
       vis.push(()=>sparks(e.r,e.c,'#5cb8ff',hitDelay))}
@@ -1161,6 +1348,7 @@ function makeMove(m,remote){
     else if(e.k==='leech'){addLog(`🩸 ${nm} drains a shield`,'s');sounds.add('leech');fx.push([e.r,e.c,'🩸 +Shield']);vis.push(()=>rise(e.r,e.c,'#ff5a6e',hitDelay+200))}
     else if(e.k==='thorns'){addLog(`🌵 ${nm}'s thorns strike back!`,'x');sounds.add('thorns');fx.push([e.r,e.c,'🌵 Thorns']);vis.push(()=>sparks(e.r,e.c,'#7bd96a',hitDelay+200))}
     else if(e.k==='burst'){addLog(`✴ ${nm} bursts with Last Light!`,'x');sounds.add('burst');fx.push([e.r,e.c,'✴ Burst']);vis.push(()=>explode(e.r,e.c,hitDelay+120,'#fff1a8'))}
+    else if(e.k==='regen'){addLog(`♻ ${nm} regenerates a shield`,'s');sounds.add('mend');fx.push([e.r,e.c,'♻ +Shield']);vis.push(()=>rise(e.r,e.c,'#5cb8ff',hitDelay+80))}
     else if(e.k==='swap'){sounds.add('swap');vis.push(()=>{if(from)sparks(from.r,from.c,'#5cb8ff',0,6);sparks(mv.r,mv.c,'#5cb8ff',0,6)})}
   }
   if(!sounds.size)sounds.add('move');
@@ -1260,7 +1448,7 @@ function renderBars(){
   $('#barTop').innerHTML=bar(top);$('#barBot').innerHTML=bar(bot);
   $('#barTop').classList.toggle('turn',!G.over&&G.state.turn===top);$('#barBot').classList.toggle('turn',!G.over&&G.state.turn===bot);
 }
-const XLABEL={pierce:'Pierce',leech:'Leech',thorns:'Thorns',chill:'Chill',rebirth:'Rebirth',step:'Agility',rally:'Rally Swap'};
+const XLABEL={pierce:'Pierce',leech:'Leech',thorns:'Thorns',chill:'Chill',rebirth:'Rebirth',step:'Agility',rally:'Rally Swap',leap2:'Spring Boots',horse:'Horsemanship',sling:'Sling',phase:'Phase Cloak',splash:'Cleave',freeze:'Frost Aura',mend:'Blessing',blink:'Blink',burst:'Last Light',regen:'Regenerate',ward:'Warded'};
 function renderInfo(){
   const p=G.state.pieces.find(x=>x.id===(G.sel||G.inspect));
   if(!p){$('#infoBox').innerHTML=`<div class="info-empty">Tap any piece to see its name, how it moves and what it does. Tap one of yours on your turn to move it.</div>`;return}
@@ -1268,7 +1456,7 @@ function renderInfo(){
   if(T.shield||p.shield>0)st.push(`<span style="color:${p.shield>0?'var(--blue)':'var(--muted)'}">🛡 Shields: ${p.shield}</span>`);
   if(p.frozen)st.push('<span style="color:#9fe3ff">❄ Frozen this turn</span>');
   if(has(p,'rebirth'))st.push(`<span style="color:#ff9f5a">🔥 Rebirth ${p.reborn?'used':'ready'}</span>`);
-  const xs=Object.keys(p.x||{}).filter(k=>p.x[k]).map(k=>k==='range'?`Reach +${p.x.range}`:XLABEL[k]);
+  const xs=Object.keys(p.x||{}).filter(k=>p.x[k]).map(k=>k==='range'?`Reach +${p.x.range}`:(XLABEL[k]||k));
   $('#infoBox').innerHTML=`<div class="unit-top">${tok(p.type,p.side,'lg',p.shield>0,p.lv)}<div><div class="uname" style="cursor:default">${esc(p.name)}</div><div class="utype">${T.name}${tierTag(T.tier)}${p.side===G.my?'':' · enemy'}</div></div></div>
     <div class="body-row">${diagram(p.type)}${pieceDesc(p.type)}</div>
     ${xs.length?`<div class="perktags">${xs.map(x=>`<span class="ptag">${x}</span>`).join('')}</div>`:''}
@@ -1285,6 +1473,7 @@ function endGame(o){
     if(won){const rw=reward(G.level);save.coins+=rw;save.wins++;save.level++;extra=`You earned <b style="color:var(--gold)">◆${rw}</b>. Level ${save.level} (${botName(save.level)}) is now unlocked.`}
     else if(G.resigned){save.losses++;extra='You resigned. No coins this time.'}
     else{save.coins+=1;if(!draw)save.losses++;extra=`Consolation: <b style="color:var(--gold)">◆1</b>. Visit the Shop to power up and try again.`}
+    if(G.plunder&&!G.resigned){save.coins+=G.plunder;extra+=` Plunder: <b style="color:var(--gold)">+◆${G.plunder}</b> for ${G.plunder} enem${G.plunder>1?'ies':'y'} destroyed.`}
     persist();
   }else extra=draw?'Neither side could break through.':won?`You defeated ${esc(G.names[opp(G.my)])}!`:`${esc(G.names[o])} wins this round.`;
   won?SFX.win():SFX.lose();
@@ -1334,7 +1523,7 @@ function wireConn(){
   conn.on('data',onData);
   conn.on('close',()=>{if(G&&G.mode==='pvp'&&!G.over){toast('Opponent disconnected');addLog('Opponent disconnected.','x');endGame(G.my)}else toast('Connection closed')});
 }
-function sanitizeArmy(a){return(Array.isArray(a)?a:[]).filter(u=>u&&TYPES[u.type]).slice(0,16).map(u=>{
+function sanitizeArmy(a){return(Array.isArray(a)?a:[]).filter(u=>u&&TYPES[u.type]).slice(0,20).map(u=>{
   const perks={};if(u.perks&&typeof u.perks==='object')for(const k in PERKS){const v=Math.floor(+u.perks[k]||0);if(v>0)perks[k]=Math.min(PERKS[k].max,v)}
   const pos=u.pos&&Number.isInteger(u.pos.r)&&Number.isInteger(u.pos.c)?{r:u.pos.r,c:u.pos.c}:null;
   return{type:u.type,name:String(u.name||'Piece').slice(0,16),perks,pos}})}
@@ -1361,6 +1550,9 @@ function requestRematch(){
 }
 
 renderMenu();updateSoundBtn();
+(function(){let gone=false;const hide=()=>{if(gone)return;gone=true;const wait=Math.max(0,1400-(Date.now()-(window.__ld0||0)));
+  setTimeout(()=>{const l=$('#loader');if(!l)return;l.classList.add('done');clearInterval(window.__ldT);setTimeout(()=>l.remove(),600)},wait)};
+  if(document.readyState==='complete')hide();else addEventListener('load',hide);setTimeout(hide,4500)})();
 </script>
 </body>
 </html>
