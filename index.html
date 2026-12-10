@@ -154,6 +154,14 @@ button{font:inherit;cursor:pointer}
 .calm{font-size:12px;color:var(--muted);margin-top:10px}
 .side .row{display:flex;gap:8px}
 
+.diag i.shoot::before{content:"";position:absolute;inset:12%;border-radius:50%;border:2px solid var(--red)}
+.diag i.ghost::after{content:"";position:absolute;inset:22%;border-radius:50%;background:#b48cff}
+.legend span.sh::before{background:none;border:2px solid var(--red);width:6px;height:6px}
+.legend span.gh::before{background:#b48cff}
+.sq.swp::after{content:"";position:absolute;inset:6%;border-radius:50%;border:calc(var(--sq)*.06) dashed rgba(92,184,255,.9)}
+.piece.frozen .disc{box-shadow:0 0 0 2px #9fe3ff,0 0 16px rgba(159,227,255,.9)}
+.piece.frozen .disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(160,220,255,.45)}
+.sbadge{position:absolute;top:-8%;right:-8%;width:38%;height:38%;border-radius:50%;background:var(--blue);color:#06223a;font-size:calc(var(--sq)*.15);font-weight:900;place-items:center;z-index:2}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(5,7,11,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
 #modal.open{display:flex}
@@ -306,47 +314,111 @@ input[type=text]:focus{border-color:var(--gold)}
 /* ================= DATA ================= */
 const ORTH=[[1,0],[-1,0],[0,1],[0,-1]], DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]], ALL8=[...ORTH,...DIAG];
 const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const CAMEL=[[1,3],[3,1],[-1,3],[-3,1],[1,-3],[3,-1],[-1,-3],[-3,-1]];
+const TWO=[[2,0],[-2,0],[0,2],[0,-2],[2,2],[2,-2],[-2,2],[-2,-2]];
+const T4=['sovereign','phoenix'];
 const TYPES={
+  /* ---------- TIER I ---------- */
   squire:{name:'Squire',tier:1,value:1,pat:[{d:ORTH,n:2}],
     move:'Moves 1 or 2 squares in a straight line: up, down, left or right. It cannot jump over pieces.',
-    ability:'No special ability. Every legend starts as a Squire.',up:['scout','rider','guardian']},
+    ability:'No special ability, but it can be promoted into 7 different pieces.',up:['scout','rider','guardian','hopper','archer','bomber','nomad']},
+  /* ---------- TIER II ---------- */
   scout:{name:'Scout',tier:2,value:2,pat:[{d:ALL8,n:2}],
     move:'Moves 1 or 2 squares in any of the 8 directions, diagonals included. It cannot jump.',
-    ability:'Swift: covers more ground than any other early piece.',up:['lancer','seer']},
+    ability:'Swift: covers more ground than any other early piece.',up:['lancer','seer','phantom','assassin']},
   rider:{name:'Rider',tier:2,value:2.5,pat:[{d:KN,n:1,leap:true}],
     move:'Jumps in an L-shape: 2 squares one way, then 1 square to the side.',
-    ability:'Leap: jumps straight over any piece in its way.',up:['wyvern','lancer']},
-  guardian:{name:'Guardian',tier:2,value:2.5,shield:true,pat:[{d:ALL8,n:1}],
+    ability:'Leap: jumps straight over any piece in its way.',up:['wyvern','lancer','trickster']},
+  guardian:{name:'Guardian',tier:2,value:2.5,shield:1,pat:[{d:ALL8,n:1}],
     move:'Moves 1 square in any direction.',
-    ability:'Shield: survives the first attack. The attacker bounces back, the shield breaks, and the turn ends.',up:['bastion']},
+    ability:'Shield: survives the first attack. The attacker bounces back and the shield breaks.',up:['bastion','golem','cleric']},
+  hopper:{name:'Hopper',tier:2,value:2,pat:[{d:TWO,n:1,leap:true}],
+    move:'Jumps exactly 2 squares in any of the 8 directions.',
+    ability:'Spring: leaps over whatever is on the square in between.',up:['juggernaut','trickster','mimic']},
+  archer:{name:'Archer',tier:2,value:2.5,pat:[{d:ALL8,n:1,mode:'move'},{d:ORTH,n:3,mode:'shoot'}],
+    move:'Steps 1 square in any direction, but cannot capture by moving.',
+    ability:'Volley: shoots an enemy up to 3 squares away in a straight line, as long as nothing is in between, and stays where it is.',up:['cannon','cryomancer','seer']},
+  bomber:{name:'Bomber',tier:2,value:2,explode:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction.',
+    ability:'Kamikaze: when it attacks, it explodes. The target and every enemy next to the target are hit, and the Bomber is destroyed.',up:['juggernaut','cryomancer','assassin']},
+  nomad:{name:'Nomad',tier:2,value:2.5,pat:[{d:CAMEL,n:1,leap:true},{d:ORTH,n:1}],
+    move:'Jumps in a long L-shape (3 squares one way, 1 to the side), or steps 1 square straight.',
+    ability:'Long Stride: reaches squares that no other piece can.',up:['wyvern','mimic','phantom']},
+  /* ---------- TIER III ---------- */
   lancer:{name:'Lancer',tier:3,value:4.5,pat:[{d:ORTH,n:7}],
     move:'Slides any number of squares in a straight line: up, down, left or right. It cannot jump.',
-    ability:'Charge: controls whole rows and columns from far away.',up:['sovereign']},
+    ability:'Charge: controls whole rows and columns from far away.',up:T4},
   seer:{name:'Seer',tier:3,value:3.5,pat:[{d:DIAG,n:7},{d:ORTH,n:1}],
     move:'Slides any number of squares diagonally, OR steps 1 square straight.',
-    ability:'Foresight: the straight step lets it switch square colours, so nowhere is safe from it.',up:['sovereign']},
+    ability:'Foresight: the straight step lets it switch square colours, so nowhere is safe from it.',up:T4},
   wyvern:{name:'Wyvern',tier:3,value:4,pat:[{d:KN,n:1,leap:true},{d:ALL8,n:1}],
     move:'Jumps in an L-shape like the Rider, OR steps 1 square in any direction.',
-    ability:'Leap & Claw: jumps over pieces and also fights up close.',up:['sovereign']},
-  bastion:{name:'Bastion',tier:3,value:4,shield:true,pat:[{d:ALL8,n:2}],
+    ability:'Leap & Claw: jumps over pieces and also fights up close.',up:T4},
+  bastion:{name:'Bastion',tier:3,value:4,shield:1,pat:[{d:ALL8,n:2}],
     move:'Moves 1 or 2 squares in any direction. It cannot jump.',
-    ability:'Shield: survives the first attack, like the Guardian, but moves faster.',up:['sovereign']},
+    ability:'Shield: survives the first attack, like the Guardian, but moves faster.',up:T4},
+  phantom:{name:'Phantom',tier:3,value:4.5,pat:[{d:ALL8,n:3,ghost:true}],
+    move:'Moves 1 to 3 squares in any direction.',
+    ability:'Phase: passes straight through any piece, friend or foe.',up:T4},
+  assassin:{name:'Assassin',tier:3,value:3.5,pierce:true,pat:[{d:DIAG,n:3},{d:ORTH,n:1}],
+    move:'Moves 1 to 3 squares diagonally, or 1 square straight.',
+    ability:'Pierce: its attacks ignore shields completely.',up:T4},
+  cannon:{name:'Cannon',tier:3,value:4,pat:[{d:ORTH,n:7,mode:'move'},{d:ORTH,mode:'hop'}],
+    move:'Slides any distance straight, but cannot capture that way.',
+    ability:'Fire: captures by jumping over exactly one piece (any side) in a straight line onto the first enemy behind it.',up:T4},
+  trickster:{name:'Trickster',tier:3,value:3.5,swap:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction.',
+    ability:'Switcheroo: instead of moving, it can swap places with any friendly piece within 2 squares.',up:T4},
+  cryomancer:{name:'Cryomancer',tier:3,value:4,freeze:true,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction.',
+    ability:'Frost: after it moves, every enemy next to it is frozen and cannot move on their next turn. A thawed piece cannot be frozen again straight away.',up:T4},
+  cleric:{name:'Cleric',tier:3,value:3.5,mend:true,pat:[{d:DIAG,n:2},{d:ORTH,n:1}],
+    move:'Moves 1 or 2 squares diagonally, or 1 square straight.',
+    ability:'Blessing: after it moves, every friendly piece next to it without a shield gains one.',up:T4},
+  juggernaut:{name:'Juggernaut',tier:3,value:4,pat:[{d:ORTH,n:3,trample:true}],
+    move:'Charges 1 to 3 squares straight. Friendly pieces block it.',
+    ability:'Trample: charges through enemies in its path and hits every one it passes over.',up:T4},
+  golem:{name:'Golem',tier:3,value:3.5,shield:2,pat:[{d:ORTH,n:1}],
+    move:'Moves 1 square straight.',
+    ability:'Stone Skin: starts with 2 shields, so it takes 3 hits to destroy.',up:T4},
+  mimic:{name:'Mimic',tier:3,value:3.5,mimic:true,pat:[{d:ALL8,n:1}],
+    move:'Steps 1 square in any direction, plus every move of the pieces standing next to it.',
+    ability:'Copycat: borrows the movement of any adjacent piece, friend or enemy.',up:T4},
+  /* ---------- TIER IV ---------- */
   sovereign:{name:'Sovereign',tier:4,value:8,pat:[{d:ALL8,n:7}],
     move:'Slides any number of squares in any direction, straight or diagonal. It cannot jump.',
     ability:'Dominion: the most powerful piece in the realm.',up:[]},
+  phoenix:{name:'Phoenix',tier:4,value:7,rebirth:true,pat:[{d:ALL8,n:3},{d:KN,n:1,leap:true}],
+    move:'Moves 1 to 3 squares in any direction, or jumps in an L-shape.',
+    ability:'Rebirth: the first time it is destroyed, it rises again on its starting row.',up:[]},
 };
 const COST={2:3,3:6,4:10}, RECRUIT=4, MAXARMY=10;
-const FAIR=['sovereign','lancer','seer','rider','guardian','squire','squire','squire'];
+const FAIR=['sovereign','lancer','cryomancer','rider','golem','archer','bomber','squire'];
+const SVG='<svg viewBox="0 0 48 48" fill="currentColor">', SVGS='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">';
 const ICON={
-  squire:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="14" r="6.5"/><path d="M16 37 C16 29 19.5 24 24 22 C28.5 24 32 29 32 37 Z"/><rect x="12" y="36" width="24" height="6" rx="2"/></svg>',
-  scout:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4 L28.5 19.5 L44 24 L28.5 28.5 L24 44 L19.5 28.5 L4 24 L19.5 19.5 Z"/></svg>',
-  rider:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 42 V35 C14 29 19 26 21 22 L14 25 L10 20 L20 9 L22 4 L25 9 C33 11 37 19 35 35 V42 Z"/></svg>',
-  guardian:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 5 L39 10.5 V23 C39 32.5 32.5 39 24 43 C15.5 39 9 32.5 9 23 V10.5 Z"/></svg>',
-  lancer:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M12 6 h5 v5 h4.5 v-5 h5 v5 h4.5 v-5 h5 v11 l-4 3 v14 h4 v7 h-24 v-7 h4 v-14 l-4 -3 Z"/></svg>',
-  seer:'<svg viewBox="0 0 48 48" fill="currentColor"><path fill-rule="evenodd" d="M3 24 C11 11 37 11 45 24 C37 37 11 37 3 24 Z M32 24 A8 8 0 1 0 16 24 A8 8 0 1 0 32 24 Z"/><circle cx="24" cy="24" r="4.5"/></svg>',
-  wyvern:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M29 3 L11 27 H22 L17 45 L37 19 H26 Z"/></svg>',
-  bastion:'<svg viewBox="0 0 48 48" fill="currentColor"><path fill-rule="evenodd" d="M24 5 L39 10.5 V23 C39 32.5 32.5 39 24 43 C15.5 39 9 32.5 9 23 V10.5 Z M22 13 h4 v8 h8 v4 h-8 v11 h-4 v-11 h-8 v-4 h8 Z"/></svg>',
-  sovereign:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M6 15 L15 24 L24 8 L33 24 L42 15 L38 36 H10 Z"/><rect x="10" y="38" width="28" height="5" rx="1.5"/></svg>',
+  squire:SVG+'<circle cx="24" cy="14" r="6.5"/><path d="M16 37 C16 29 19.5 24 24 22 C28.5 24 32 29 32 37 Z"/><rect x="12" y="36" width="24" height="6" rx="2"/></svg>',
+  scout:SVG+'<path d="M24 4 L28.5 19.5 L44 24 L28.5 28.5 L24 44 L19.5 28.5 L4 24 L19.5 19.5 Z"/></svg>',
+  rider:SVG+'<path d="M14 42 V35 C14 29 19 26 21 22 L14 25 L10 20 L20 9 L22 4 L25 9 C33 11 37 19 35 35 V42 Z"/></svg>',
+  guardian:SVG+'<path d="M24 5 L39 10.5 V23 C39 32.5 32.5 39 24 43 C15.5 39 9 32.5 9 23 V10.5 Z"/></svg>',
+  hopper:SVGS+'<path d="M7 38 C11 12 37 12 41 38"/><path d="M33 32 L41 39 L46 30"/></svg>',
+  archer:SVGS+'<path d="M14 5 C35 13 35 35 14 43"/><path d="M14 5 V43" stroke-width="2"/><path d="M5 24 H42 M35 17 L42 24 L35 31"/></svg>',
+  bomber:SVG+'<circle cx="21" cy="29" r="14"/><path d="M28 16 L34 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="7" r="4"/></svg>',
+  nomad:SVG+'<path d="M30 5 A19 19 0 1 0 30 43 A15 15 0 1 1 30 5 Z"/></svg>',
+  lancer:SVG+'<path d="M12 6 h5 v5 h4.5 v-5 h5 v5 h4.5 v-5 h5 v11 l-4 3 v14 h4 v7 h-24 v-7 h4 v-14 l-4 -3 Z"/></svg>',
+  seer:SVG+'<path fill-rule="evenodd" d="M3 24 C11 11 37 11 45 24 C37 37 11 37 3 24 Z M32 24 A8 8 0 1 0 16 24 A8 8 0 1 0 32 24 Z"/><circle cx="24" cy="24" r="4.5"/></svg>',
+  wyvern:SVG+'<path d="M29 3 L11 27 H22 L17 45 L37 19 H26 Z"/></svg>',
+  bastion:SVG+'<path fill-rule="evenodd" d="M24 5 L39 10.5 V23 C39 32.5 32.5 39 24 43 C15.5 39 9 32.5 9 23 V10.5 Z M22 13 h4 v8 h8 v4 h-8 v11 h-4 v-11 h-8 v-4 h8 Z"/></svg>',
+  phantom:SVG+'<path fill-rule="evenodd" d="M10 43 V22 C10 12 16 5 24 5 C32 5 38 12 38 22 V43 L33 38 L28.5 43 L24 38 L19.5 43 L15 38 Z M16 21 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z M25 21 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z"/></svg>',
+  assassin:SVG+'<path d="M24 3 L29.5 27 H18.5 Z"/><rect x="12" y="27" width="24" height="4.5" rx="2"/><rect x="21" y="31" width="6" height="9"/><circle cx="24" cy="42.5" r="3.5"/></svg>',
+  cannon:SVG+'<rect x="5" y="13" width="34" height="13" rx="5" transform="rotate(-18 22 19)"/><circle cx="20" cy="34" r="9"/></svg>',
+  trickster:SVGS+'<path d="M7 15 H37 M30 8 L38 15 L30 22"/><path d="M41 33 H11 M18 26 L10 33 L18 40"/></svg>',
+  cryomancer:SVGS+'<path d="M24 4 V44 M6.7 14 L41.3 34 M6.7 34 L41.3 14 M18 7 L24 12 L30 7 M18 41 L24 36 L30 41"/></svg>',
+  cleric:SVG+'<path d="M19 5 h10 v14 h14 v10 h-14 v14 h-10 v-14 h-14 v-10 h14 Z"/></svg>',
+  juggernaut:SVG+'<rect x="6" y="7" width="36" height="14" rx="3"/><rect x="20.5" y="21" width="7" height="22" rx="2"/></svg>',
+  golem:SVG+'<rect x="17" y="4" width="14" height="11" rx="2"/><rect x="10" y="17" width="28" height="16" rx="3"/><rect x="12" y="35" width="10" height="9" rx="2"/><rect x="26" y="35" width="10" height="9" rx="2"/></svg>',
+  mimic:SVG+'<text x="24" y="38" text-anchor="middle" font-size="38" font-weight="900" font-family="Georgia,serif">?</text></svg>',
+  sovereign:SVG+'<path d="M6 15 L15 24 L24 8 L33 24 L42 15 L38 36 H10 Z"/><rect x="10" y="38" width="28" height="5" rx="1.5"/></svg>',
+  phoenix:SVG+'<path d="M24 3 C30 13 39 18 39 30 C39 38.5 32.5 45 24 45 C15.5 45 9 38.5 9 30 C9 22 15 19 17 11 C20 17 22 19 24 22 C26.5 16 25.5 9 24 3 Z"/></svg>',
 };
 const NAMES=['Aldric','Brynn','Cedric','Dagny','Elric','Freya','Gareth','Hilde','Ivor','Juno','Kael','Lyra','Magnus','Nyx','Osric','Petra','Quill','Rowan','Sable','Tamsin','Ulric','Vesper','Wren','Xander','Yara','Zephyr','Bram','Cora','Dorian','Esme','Finn','Greta','Hale','Iris','Jory','Kestrel','Leif','Mira','Nolan','Orla'];
 const BOTNAMES=['Unit-7','Cog','Bolt','Rivet','Sprocket','Gizmo','Widget','Piston','Gear','Diode','Servo','Flux','Volt','Ratchet','Axle','Pixel'];
@@ -368,12 +440,15 @@ function unusedName(){const used=new Set(save.army.map(u=>u.name));const free=NA
 function tok(type,side='w',cls='',shield){return `<div class="tok ${side} ${cls} ${shield?'shield':''}">${ICON[type]}</div>`}
 function tierTag(t){return `<span class="tier t${t}">TIER ${ROMAN[t]}</span>`}
 function diagram(type){
-  const cells=new Map();
-  for(const {d,n,leap} of TYPES[type].pat)for(const [dr,dc] of d)for(let k=1;k<=Math.min(n,3);k++){
-    const r=3+dr*k,c=3+dc*k;if(r<0||r>6||c<0||c>6)break;cells.set(r*7+c,leap?'leap':'reach')}
-  let h='';for(let r=0;r<7;r++)for(let c=0;c<7;c++){const k=r*7+c;h+=`<i class="${(r+c)%2?'d':'l'} ${r===3&&c===3?'me':''} ${cells.get(k)||''}"></i>`}
-  const hasLeap=TYPES[type].pat.some(p=>p.leap);
-  return `<div><div class="diag">${h}</div><div class="legend"><span>move</span>${hasLeap?'<span class="lp">jump</span>':''}</div></div>`;
+  const T=TYPES[type];const cells={};const used=new Set();
+  const add=(k,cl)=>{(cells[k]=cells[k]||new Set()).add(cl);used.add(cl)};
+  for(const pt of T.pat){if(pt.mode==='hop')continue;
+    for(const [dr,dc] of pt.d)for(let k=1;k<=Math.min(pt.n,3);k++){
+      const r=3+dr*k,c=3+dc*k;if(r<0||r>6||c<0||c>6)break;
+      add(r*7+c,pt.leap?'leap':pt.mode==='shoot'?'shoot':pt.ghost?'ghost':'reach')}}
+  let h='';for(let r=0;r<7;r++)for(let c=0;c<7;c++){const k=r*7+c;h+=`<i class="${(r+c)%2?'d':'l'} ${r===3&&c===3?'me':''} ${cells[k]?[...cells[k]].join(' '):''}"></i>`}
+  const lg={reach:'<span>move</span>',leap:'<span class="lp">jump</span>',shoot:'<span class="sh">shoot</span>',ghost:'<span class="gh">phase</span>'};
+  return `<div><div class="diag">${h}</div><div class="legend">${[...used].map(u=>lg[u]).join('')}</div></div>`;
 }
 function pieceDesc(type){const T=TYPES[type];return `<div class="desc"><p><b>Moves:</b> ${T.move}</p><p><b>Ability:</b> ${T.ability}</p></div>`}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -445,7 +520,8 @@ function goCodex(){
     <div class="desc" style="margin-top:10px;color:var(--muted)">${T.up.length?'Upgrades to: '+T.up.map(x=>`<b>${TYPES[x].name}</b> (◆${COST[TYPES[x].tier]})`).join(', '):'Final form.'}</div></div>`}).join('')+
   `<div class="card unit"><div class="uname" style="cursor:default;margin-bottom:10px">Rules</div><div class="desc">
     <p><b>Goal:</b> capture every enemy piece. If you lose all of yours, you lose.</p>
-    <p><b>Capturing:</b> move onto an enemy's square. Shielded pieces (blue ring) block the first hit.</p>
+    <p><b>Capturing:</b> move onto an enemy's square. Each shield (blue ring, number = shield count) blocks one hit.</p>
+    <p><b>Frozen</b> pieces (icy glow) cannot move on their next turn. If all your pieces are frozen, your turn is skipped.</p>
     <p><b>Stuck:</b> a side with no legal move on its turn loses.</p>
     <p><b>Stalemate:</b> 60 moves in a row with no capture or shield break ends in a draw.</p>
     <p><b>Recruits:</b> Squire costs ◆${RECRUIT}. Promotions cost ◆3 / ◆6 / ◆10 by tier.</p></div></div>`;
@@ -454,24 +530,82 @@ function goCodex(){
 
 /* ================= ENGINE ================= */
 const opp=s=>s==='w'?'b':'w';
+const cheb=(a,b)=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c));
 function at(s,r,c){return s.pieces.find(p=>p.r===r&&p.c===c)}
 function grid(s){const g=new Array(64).fill(null);for(const p of s.pieces)g[p.r*8+p.c]=p;return g}
+function patsOf(p,g){
+  const T=TYPES[p.type];if(!T.mimic)return T.pat;
+  let pats=T.pat;
+  for(const [dr,dc] of ALL8){const r=p.r+dr,c=p.c+dc;if(r<0||r>7||c<0||c>7)continue;
+    const q=g[r*8+c];if(q&&!TYPES[q.type].mimic)pats=pats.concat(TYPES[q.type].pat)}
+  return pats;
+}
 function movesFor(s,p,g=grid(s)){
-  const out=[];
-  for(const {d,n} of TYPES[p.type].pat)for(const [dr,dc] of d)for(let k=1;k<=n;k++){
-    const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
-    const q=g[r*8+c];if(q){if(q.side!==p.side)out.push({id:p.id,r,c,cap:true,val:TYPES[q.type].value});break}
-    out.push({id:p.id,r,c})}
+  if(p.frozen)return [];
+  const out=[],seen=new Set();
+  const push=m=>{const k=(m.r*8+m.c)+(m.shoot?'s':'')+(m.kind||'');if(!seen.has(k)){seen.add(k);out.push(m)}};
+  for(const pt of patsOf(p,g)){
+    const mode=pt.mode||'both';
+    for(const [dr,dc] of pt.d){
+      if(mode==='hop'){let screen=false;
+        for(let k=1;k<8;k++){const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
+          const q=g[r*8+c];if(!q)continue;if(!screen){screen=true;continue}
+          if(q.side!==p.side)push({id:p.id,r,c,cap:true,val:TYPES[q.type].value});break}
+        continue}
+      const path=[];
+      for(let k=1;k<=pt.n;k++){
+        const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
+        const q=g[r*8+c];
+        if(q){
+          if(q.side!==p.side&&mode!=='move'){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(mode==='shoot')m.shoot=true;if(path.length)m.path=path.slice();push(m)}
+          if(pt.ghost)continue;
+          if(pt.trample&&q.side!==p.side){path.push([r,c]);continue}
+          break}
+        if(mode==='shoot')continue;
+        const m={id:p.id,r,c};if(path.length)m.path=path.slice();push(m)}
+    }
+  }
+  if(TYPES[p.type].swap)for(const f of s.pieces)if(f.side===p.side&&f!==p&&cheb(f,p)<=2)push({id:p.id,r:f.r,c:f.c,kind:'swap',with:f.id});
   return out;
 }
-function allMoves(s,side){const g=grid(s);const out=[];for(const p of s.pieces)if(p.side===side)out.push(...movesFor(s,p,g));return out}
+function allMoves(s,side){
+  const g=grid(s);const out=[];let frozen=false;
+  for(const p of s.pieces)if(p.side===side){if(p.frozen)frozen=true;else out.push(...movesFor(s,p,g))}
+  if(!out.length&&frozen)out.push({pass:true});
+  return out;
+}
 function clone(s){return{pieces:s.pieces.map(p=>({...p})),turn:s.turn,since:s.since}}
+function homeSpot(s,t){const cand=[];for(let c=0;c<8;c++)cand.push({r:t.hr,c});cand.sort((a,b)=>Math.abs(a.c-t.hc)-Math.abs(b.c-t.hc));return cand.find(q=>!at(s,q.r,q.c))}
+function hit(s,t,pierce){
+  if(t.shield>0&&!pierce){t.shield--;return 'shield'}
+  if(TYPES[t.type].rebirth&&!t.reborn){const sp=homeSpot(s,t);if(sp){t.reborn=true;t.r=sp.r;t.c=sp.c;t.frozen=false;return 'reborn'}}
+  s.pieces=s.pieces.filter(x=>x!==t);return 'capture';
+}
+function endTurn(s,side){for(const q of s.pieces)if(q.side===side){if(q.frozen){q.frozen=false;q.immune=true}else q.immune=false}}
 function applyMove(s,m){
-  const p=s.pieces.find(x=>x.id===m.id);const t=s.pieces.find(x=>x.r===m.r&&x.c===m.c);let ev='move';
-  if(t){if(t.shield){t.shield=false;ev='shield'}else{s.pieces=s.pieces.filter(x=>x!==t);ev='capture'}}
-  if(ev!=='shield'){p.r=m.r;p.c=m.c}
-  s.since=ev==='move'?s.since+1:0;s.turn=opp(s.turn);
-  return{ev,p,t};
+  const side=s.turn,ev=[];
+  if(m.pass){endTurn(s,side);s.since++;s.turn=opp(side);return{ev,pass:true}}
+  const p=s.pieces.find(x=>x.id===m.id),T=TYPES[p.type];
+  const strike=t=>{const r=t.r,c=t.c;const k=hit(s,t,T.pierce);ev.push({k,t,r,c});return k};
+  if(m.kind==='swap'){const f=s.pieces.find(x=>x.id===m.with);const r=p.r,c=p.c;p.r=f.r;p.c=f.c;f.r=r;f.c=c;ev.push({k:'swap',t:f})}
+  else{
+    if(m.path)for(const [r,c] of m.path){const t=at(s,r,c);if(t&&t.side!==side)strike(t)}
+    const t=at(s,m.r,m.c);
+    if(t&&T.explode){
+      strike(t);
+      for(const q of s.pieces.slice())if(q!==t&&q.side!==side&&Math.max(Math.abs(q.r-m.r),Math.abs(q.c-m.c))<=1&&s.pieces.includes(q))strike(q);
+      ev.push({k:'boom',t:p,r:p.r,c:p.c});s.pieces=s.pieces.filter(x=>x!==p);
+    }else if(t&&m.shoot)strike(t);
+    else{let moved=true;if(t&&strike(t)==='shield')moved=false;if(moved&&!at(s,m.r,m.c)){p.r=m.r;p.c=m.c}}
+  }
+  endTurn(s,side);
+  if(s.pieces.includes(p)){
+    if(T.freeze){let n=0;for(const q of s.pieces)if(q.side!==side&&cheb(q,p)<=1&&!q.immune&&!q.frozen){q.frozen=true;n++}if(n)ev.push({k:'freeze',n,r:p.r,c:p.c})}
+    if(T.mend){let n=0;for(const q of s.pieces)if(q.side===side&&q!==p&&cheb(q,p)<=1&&!(q.shield>0)){q.shield=1;n++}if(n)ev.push({k:'mend',n,r:p.r,c:p.c})}
+  }
+  s.since=ev.some(e=>e.k==='capture'||e.k==='shield'||e.k==='reborn'||e.k==='boom')?0:s.since+1;
+  s.turn=opp(side);
+  return{ev,p};
 }
 function outcome(s){
   if(!s.pieces.some(p=>p.side==='w'))return 'b';
@@ -484,8 +618,8 @@ function buildState(wArmy,bArmy){
   const pieces=[];const order=[3,4,2,5,1,6,0,7];
   [[wArmy,'w'],[bArmy,'b']].forEach(([army,side])=>{
     [...army].sort((a,b)=>TYPES[b.type].value-TYPES[a.type].value).slice(0,MAXARMY).forEach((u,i)=>{
-      const row=i<8?(side==='w'?7:0):(side==='w'?6:1);
-      pieces.push({id:side+i,type:u.type,name:String(u.name).slice(0,16),side,r:row,c:order[i%8],shield:!!TYPES[u.type].shield})})});
+      const row=i<8?(side==='w'?7:0):(side==='w'?6:1),c=order[i%8];
+      pieces.push({id:side+i,type:u.type,name:String(u.name).slice(0,16),side,r:row,c,hr:row,hc:c,shield:TYPES[u.type].shield||0})})});
   return{pieces,turn:'w',since:0};
 }
 
@@ -493,11 +627,11 @@ function buildState(wArmy,bArmy){
 function evaluate(s,side){
   let sc=0,mat=0;const mine=[],theirs=[];
   for(const p of s.pieces){
-    const v=TYPES[p.type].value+(p.shield?.8:0);
+    const v=TYPES[p.type].value+(p.shield||0)*.8-(p.frozen?.4:0)-(p.reborn?2.5:0);
     const pos=.04*(3.5-Math.abs(3.5-p.c))+.03*(3.5-Math.abs(3.5-p.r));
     if(p.side===side){sc+=v+pos;mat+=v;mine.push(p)}else{sc-=v+pos;mat-=v;theirs.push(p)}
   }
-  const dist=(a,B)=>Math.min(...B.map(b=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c))));
+  const dist=(a,B)=>Math.min(...B.map(b=>cheb(a,b)));
   if(theirs.length&&mine.length){
     if(mat>.4)sc-=.04*mine.reduce((a,p)=>a+dist(p,theirs),0);
     else if(mat<-.4)sc+=.04*theirs.reduce((a,p)=>a+dist(p,mine),0);
@@ -515,13 +649,18 @@ function negamax(s,depth,a,b){
   return best;
 }
 function botPick(s,level){
-  const ms=allMoves(s,s.turn);if(!ms.length)return null;
-  const rnd=level===1?.35:level===2?.2:level===3?.08:0;
-  if(Math.random()<rnd)return pick(ms);
-  const oppCount=allMoves(s,opp(s.turn)).length;
-  const work=ms.length*oppCount;
-  const depth=(level>=6&&work<=700)?4:(level>=3&&work<=2500)?3:2;
-  const noise=level<=3?.5:level<=6?.15:.03;
+  const side=s.turn;const ms=allMoves(s,side);if(!ms.length)return null;if(ms.length===1)return ms[0];
+  // Blunders: the bot regularly makes mistakes, even when it has strong pieces.
+  const blunder=Math.max(.15,.45-level*.03);
+  if(Math.random()<blunder){
+    if(Math.random()<.5)return pick(ms);                       // a careless random move
+    let best=ms[0],bv=-Infinity;                                // greedy: grabs what it sees, ignores your reply
+    for(const m of ms){const c=clone(s);applyMove(c,m);const v=evaluate(c,side)+Math.random()*2;if(v>bv){bv=v;best=m}}
+    return best;
+  }
+  const work=ms.length*allMoves(s,opp(side)).length;
+  const depth=level<=2?1:(level>=8&&work<=1500)?3:2;
+  const noise=Math.max(.35,1.4-level*.1);
   ms.sort((x,y)=>(y.val||0)-(x.val||0));
   let best=ms[0],bv=-Infinity;
   for(const m of ms){const c=clone(s);applyMove(c,m);const v=-negamax(c,depth-1,-Infinity,Infinity)+Math.random()*noise;if(v>bv){bv=v;best=m}}
@@ -565,20 +704,45 @@ function clickSq(r,c){
 }
 function addLog(html,cls){G.log.unshift({html,cls});if(G.log.length>80)G.log.pop()}
 function makeMove(m,remote){
-  const s=G.state;const p=s.pieces.find(x=>x.id===m.id);if(!p||p.side!==s.turn)return;
-  if(!movesFor(s,p).some(x=>x.r===m.r&&x.c===m.c))return;
-  const from={r:p.r,c:p.c};const res=applyMove(s,{id:m.id,r:m.r,c:m.c});
-  G.last={from:from.r*8+from.c,to:m.r*8+m.c};G.sel=null;
-  const who=`<b>${esc(p.name)}</b> (${TYPES[p.type].name})`;
-  if(res.ev==='capture'){G.caps[p.side].push(res.t.type);addLog(`${who} ${sqName(from.r,from.c)}×${sqName(m.r,m.c)}, captures ${esc(res.t.name)} the ${TYPES[res.t.type].name}`,'x');SFX.cap()}
-  else if(res.ev==='shield'){addLog(`${who} strikes ${esc(res.t.name)}'s shield at ${sqName(m.r,m.c)}. It breaks!`,'s');SFX.shield()}
-  else{addLog(`${who} ${sqName(from.r,from.c)} → ${sqName(m.r,m.c)}`,'');SFX.move()}
-  if(G.mode==='pvp'&&!remote)send({t:'move',m:{id:m.id,r:m.r,c:m.c}});
+  if(!G||G.over)return;
+  const s=G.state,side=s.turn;let mv;
+  if(m.pass){const am=allMoves(s,side);if(!(am.length===1&&am[0].pass))return;mv=am[0]}
+  else{const pp=s.pieces.find(x=>x.id===m.id);if(!pp||pp.side!==side)return;
+    mv=movesFor(s,pp).find(x=>x.r===m.r&&x.c===m.c&&!!x.shoot===!!m.shoot&&(x.kind||'')===(m.kind||''));if(!mv)return}
+  const p=mv.pass?null:s.pieces.find(x=>x.id===mv.id);
+  const from=p&&{r:p.r,c:p.c},who=p&&`<b>${esc(p.name)}</b> (${TYPES[p.type].name})`,pType=p&&p.type;
+  const res=applyMove(s,mv);G.sel=null;
+  if(mv.pass)addLog(`❄ All of ${esc(G.names[side])}'s pieces are frozen, so the turn is skipped.`,'s');
+  else{
+    G.last={from:from.r*8+from.c,to:mv.r*8+mv.c};const to=sqName(mv.r,mv.c);
+    if(mv.kind==='swap')addLog(`${who} swaps places with <b>${esc(res.ev[0].t.name)}</b>`,'s');
+    else if(mv.shoot)addLog(`${who} fires at ${to}`,'');
+    else if(TYPES[pType].explode&&mv.cap)addLog(`${who} explodes at ${to}!`,'x');
+    else addLog(`${who} ${sqName(from.r,from.c)} → ${to}`,'');
+  }
+  let snd='move';const fx=[],bumps=[];
+  for(const e of res.ev){
+    const nm=e.t?`<b>${esc(e.t.name)}</b> the ${TYPES[e.t.type].name}`:'';
+    if(e.k==='capture'){G.caps[side].push(e.t.type);addLog(`✖ ${nm} is destroyed`,'x');snd='cap';fx.push([e.r,e.c,'Destroyed!'])}
+    else if(e.k==='shield'){addLog(`🛡 ${nm}'s shield absorbs the hit`,'s');if(snd!=='cap')snd='shield';fx.push([e.r,e.c,'🛡 Blocked!']);bumps.push(e.t.id)}
+    else if(e.k==='reborn'){addLog(`🔥 ${nm} rises from the ashes!`,'s');if(snd!=='cap')snd='shield';fx.push([e.t.r,e.t.c,'🔥 Reborn!'])}
+    else if(e.k==='boom'){G.caps[opp(side)].push(e.t.type);snd='cap';fx.push([e.r,e.c,'💥 BOOM'])}
+    else if(e.k==='freeze'){addLog(`❄ ${e.n} enem${e.n>1?'ies are':'y is'} frozen`,'s');fx.push([e.r,e.c,'❄ Freeze!'])}
+    else if(e.k==='mend'){addLog(`✚ ${e.n} all${e.n>1?'ies gain':'y gains'} a shield`,'s');fx.push([e.r,e.c,'✚ Blessed'])}
+  }
+  SFX[snd]();
+  if(G.mode==='pvp'&&!remote)send({t:'move',m:mv.pass?{pass:true}:{id:mv.id,r:mv.r,c:mv.c,shoot:!!mv.shoot,kind:mv.kind||''}});
   render();
-  if(res.ev==='shield'){bump(p.id);bump(res.t.id);floatText(m.r,m.c,'🛡 Blocked!')}
-  if(res.ev==='capture')floatText(m.r,m.c,'Captured!');
-  const o=outcome(s);if(o){setTimeout(()=>endGame(o),450);G.over=true;return}
-  if(G.mode==='bot'&&s.turn!==G.my){G.busy=true;render();setTimeout(botTurn,520)}
+  bumps.forEach(bump);if(p&&bumps.length&&s.pieces.includes(p))bump(p.id);
+  fx.forEach(f=>floatText(f[0],f[1],f[2]));
+  const o=outcome(s);if(o){G.over=true;setTimeout(()=>endGame(o),450);return}
+  scheduleNext();
+}
+function scheduleNext(){
+  const s=G.state;
+  if(G.mode==='bot'&&s.turn!==G.my){G.busy=true;render();setTimeout(botTurn,520);return}
+  if(s.turn===G.my){const am=allMoves(s,s.turn);
+    if(am.length===1&&am[0].pass){G.busy=true;render();setTimeout(()=>{if(G&&!G.over){G.busy=false;makeMove({pass:true})}},900)}}
 }
 function botTurn(){if(!G||G.mode!=='bot'||G.over)return;const m=botPick(G.state,G.level);G.busy=false;if(m)makeMove(m,true)}
 function bump(id){const el=document.querySelector(`.piece[data-id="${id}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
@@ -591,22 +755,23 @@ function renderPieces(){
   for(const p of G.state.pieces){
     seen.add(p.id);let el=layer.querySelector(`.piece[data-id="${p.id}"]`);
     if(!el){el=document.createElement('div');el.className='piece '+p.side;el.dataset.id=p.id;
-      el.innerHTML=`<div class="disc">${ICON[p.type]}</div><div class="plabel">${TYPES[p.type].name}</div>`;layer.appendChild(el)}
+      el.innerHTML=`<div class="disc">${ICON[p.type]}<span class="sbadge"></span></div><div class="plabel">${TYPES[p.type].name}</div>`;layer.appendChild(el)}
     const dr=flip()?7-p.r:p.r,dc=flip()?7-p.c:p.c;
     el.style.transform=`translate(${dc*100}%,${dr*100}%)`;
-    el.classList.toggle('shielded',!!p.shield);el.classList.toggle('sel',G.sel===p.id);
+    el.classList.toggle('shielded',p.shield>0);el.classList.toggle('frozen',!!p.frozen);el.classList.toggle('sel',G.sel===p.id);
+    const b=el.querySelector('.sbadge');b.textContent=p.shield>1?p.shield:'';b.style.display=p.shield>1?'grid':'none';
   }
   layer.querySelectorAll('.piece').forEach(el=>{if(!seen.has(el.dataset.id)&&!el.classList.contains('dying')){el.classList.add('dying');setTimeout(()=>el.remove(),320)}});
 }
 function renderSquares(){
   const sel=G.sel&&G.state.pieces.find(p=>p.id===G.sel);
   const insp=!sel&&G.inspect&&G.state.pieces.find(p=>p.id===G.inspect);
-  const mv=new Map();if(sel)movesFor(G.state,sel).forEach(m=>mv.set(m.r*8+m.c,m.cap?'cap':'mv'));
+  const mv=new Map();if(sel)movesFor(G.state,sel).forEach(m=>mv.set(m.r*8+m.c,m.kind==='swap'?'swp':m.cap?'cap':'mv'));
   const hint=new Set();if(insp&&!G.over)movesFor(G.state,insp).forEach(m=>hint.add(m.r*8+m.c));
   document.querySelectorAll('#squares .sq').forEach(d=>{const k=+d.dataset.k;
     d.classList.toggle('last',!!G.last&&(G.last.from===k||G.last.to===k));
     d.classList.toggle('selsq',!!sel&&sel.r*8+sel.c===k);
-    d.classList.toggle('mv',mv.get(k)==='mv');d.classList.toggle('cap',mv.get(k)==='cap');
+    ['mv','cap','swp'].forEach(c=>d.classList.toggle(c,mv.get(k)===c));
     d.classList.toggle('hint',hint.has(k))});
 }
 function renderBars(){
@@ -621,10 +786,13 @@ function renderBars(){
 function renderInfo(){
   const p=G.state.pieces.find(x=>x.id===(G.sel||G.inspect));
   if(!p){$('#infoBox').innerHTML=`<div class="info-empty">Tap any piece to see its name, how it moves and what it does. Tap one of yours on your turn to move it.</div>`;return}
-  const T=TYPES[p.type];
-  $('#infoBox').innerHTML=`<div class="unit-top">${tok(p.type,p.side,'lg',p.shield)}<div><div class="uname" style="cursor:default">${esc(p.name)}</div><div class="utype">${T.name}${tierTag(T.tier)}${p.side===G.my?'':' · enemy'}</div></div></div>
+  const T=TYPES[p.type];const st=[];
+  if(T.shield||p.shield>0)st.push(`<span style="color:${p.shield>0?'var(--blue)':'var(--muted)'}">🛡 Shields: ${p.shield}</span>`);
+  if(p.frozen)st.push('<span style="color:#9fe3ff">❄ Frozen this turn</span>');
+  if(T.rebirth)st.push(`<span style="color:#ff9f5a">🔥 Rebirth ${p.reborn?'used':'ready'}</span>`);
+  $('#infoBox').innerHTML=`<div class="unit-top">${tok(p.type,p.side,'lg',p.shield>0)}<div><div class="uname" style="cursor:default">${esc(p.name)}</div><div class="utype">${T.name}${tierTag(T.tier)}${p.side===G.my?'':' · enemy'}</div></div></div>
     <div class="body-row">${diagram(p.type)}${pieceDesc(p.type)}</div>
-    ${T.shield?`<div class="desc" style="margin-top:8px;color:${p.shield?'var(--blue)':'var(--muted)'}">Shield: ${p.shield?'intact':'broken'}</div>`:''}`;
+    ${st.length?`<div class="desc" style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap">${st.join('')}</div>`:''}`;
 }
 function renderLog(){
   $('#logList').innerHTML=G.log.map(l=>`<div class="${l.cls}">${l.html}</div>`).join('');
