@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chessest</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#0c0f15; --panel:#141924; --panel2:#1a2130; --line:#252e3f; --text:#e8ecf3; --muted:#8a95a8;
+  --gold:#f2b84b; --gold2:#ffd98a; --blue:#5cb8ff; --red:#ff6b6b; --green:#5ee0a0;
+  --light:#e6eaf0; --dark:#8a9db8;
+  --bw:min(92vw, calc(100vh - 190px), 620px); --sq:calc(var(--bw) / 8);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(ellipse at 20% -10%,rgba(242,184,75,.10),transparent 50%),radial-gradient(ellipse at 100% 110%,rgba(92,184,255,.08),transparent 50%);}
+button{font:inherit;cursor:pointer}
+.serif{font-family:Georgia,"Times New Roman",serif}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line);background:rgba(12,15,21,.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;font-family:Georgia,serif;font-size:22px;letter-spacing:.5px}
+.brand svg{width:28px;height:28px;color:var(--gold)}
+.brand b{color:var(--gold);font-weight:normal}
+.topright{display:flex;gap:14px;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:14px}
+.pill .gem{color:var(--gold)}
+
+.screen{display:none;animation:fade .35s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 24px 60px}
+
+/* buttons */
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:10px 18px;border-radius:10px;font-weight:600;transition:.15s}
+.btn:hover:not(:disabled){border-color:#3a4760;background:#212a3c}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;border-color:transparent}
+.btn.primary:hover:not(:disabled){filter:brightness(1.07);background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.cost{color:var(--gold);font-weight:700;margin-left:4px}
+.btn.primary .cost{color:#5a3c00}
+
+/* menu */
+.hero{text-align:center;padding:30px 0 34px}
+.hero h1{font-family:Georgia,serif;font-size:clamp(40px,7vw,68px);font-weight:normal;letter-spacing:1px}
+.hero h1 b{color:var(--gold);font-weight:normal}
+.hero p{color:var(--muted);max-width:620px;margin:12px auto 0;line-height:1.6}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px}
+.mcard{cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.mcard:hover{transform:translateY(-3px);border-color:#3b4862;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.mcard .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(242,184,75,.12);color:var(--gold);margin-bottom:14px}
+.mcard .ic svg{width:26px;height:26px}
+.mcard h3{font-size:18px;margin-bottom:6px}
+.mcard p{color:var(--muted);font-size:14px;line-height:1.5}
+.mcard.feature{border-color:rgba(242,184,75,.35)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.section-title{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:34px 0 14px;display:flex;justify-content:space-between;align-items:center}
+.strip{display:flex;gap:12px;flex-wrap:wrap}
+.mini-unit{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:8px 14px 8px 8px;border-radius:12px}
+.mini-unit .n{font-weight:600;font-size:14px}
+.mini-unit .t{font-size:12px;color:var(--muted)}
+.vs-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.vs{font-family:Georgia,serif;color:var(--muted);font-size:20px}
+
+/* tokens */
+.tok{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;position:relative}
+.tok svg{width:64%;height:64%}
+.tok.w,.piece.w .disc{background:radial-gradient(circle at 35% 28%,#fff,#ece7dd 55%,#c8bfae);color:#1b2029;box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
+.tok.b,.piece.b .disc{background:radial-gradient(circle at 35% 28%,#566074,#2a303c 60%,#151820);color:#f4efe4;box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.08)}
+.tok.lg{width:56px;height:56px}
+.tok.shield::after,.piece.shielded .disc::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--blue);box-shadow:0 0 10px rgba(92,184,255,.6)}
+
+/* barracks */
+.bar-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.bar-head h2{font-family:Georgia,serif;font-weight:normal;font-size:34px}
+.bar-head p{color:var(--muted);margin-top:4px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.unit-top{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.uname{font-size:18px;font-weight:700;cursor:pointer}
+.uname:hover{color:var(--gold2)}
+.utype{color:var(--muted);font-size:13px;margin-top:2px}
+.tier{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.t1{background:#2b3446;color:#aab6cc}.t2{background:#173a2d;color:var(--green)}.t3{background:#14304a;color:var(--blue)}.t4{background:#3d2c0c;color:var(--gold)}
+.body-row{display:flex;gap:14px;align-items:flex-start}
+.desc{font-size:13.5px;line-height:1.55;color:#c7cfdc}
+.desc b{color:var(--text)}
+.desc p+p{margin-top:8px}
+.unit .actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.maxed{font-size:13px;color:var(--gold)}
+
+/* diagrams */
+.diag{display:grid;grid-template-columns:repeat(7,1fr);width:105px;flex-shrink:0;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.diag i{aspect-ratio:1;display:block;position:relative}
+.diag i.l{background:#3a4458}.diag i.d{background:#2c3446}
+.diag i.reach::after{content:"";position:absolute;inset:22%;border-radius:50%;background:var(--gold)}
+.diag i.leap::after{content:"";position:absolute;inset:22%;border-radius:3px;background:var(--green);transform:rotate(45deg)}
+.diag i.me{background:var(--gold)!important}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:5px}
+.legend span.lp::before{background:var(--green);border-radius:2px;transform:rotate(45deg)}
+
+/* game */
+.game-layout{display:flex;gap:22px;justify-content:center;align-items:flex-start;padding:18px 16px 40px;flex-wrap:wrap}
+.board-col{display:flex;flex-direction:column;gap:10px}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);width:var(--bw);transition:.2s}
+.pbar.turn{border-color:rgba(242,184,75,.6);box-shadow:0 0 0 1px rgba(242,184,75,.25),0 0 22px rgba(242,184,75,.12)}
+.pbar .who{display:flex;align-items:center;gap:10px}
+.pbar .nm{font-weight:700}
+.pbar .sub{font-size:12px;color:var(--muted)}
+.dotside{width:14px;height:14px;border-radius:50%}
+.dotside.w{background:#efe9de}.dotside.b{background:#2a303c;border:1px solid #556}
+.caps{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:55%}
+.caps .tok{width:22px;height:22px;box-shadow:none}
+.turnlbl{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--gold);text-transform:uppercase;opacity:0}
+.pbar.turn .turnlbl{opacity:1}
+
+#board{width:var(--bw);height:var(--bw);position:relative;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 6px #1b2230,0 0 0 7px #2c3649}
+#squares{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+.sq{position:relative;cursor:pointer}
+.sq.light{background:var(--light)}.sq.dark{background:var(--dark)}
+.sq .co{position:absolute;font-size:calc(var(--sq)*.15);font-weight:700;opacity:.7;pointer-events:none}
+.sq.light .co{color:var(--dark)}.sq.dark .co{color:var(--light)}
+.sq .co.rk{top:3%;left:5%}.sq .co.fl{bottom:2%;right:6%}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(242,184,75,.32)}
+.sq.selsq::before{content:"";position:absolute;inset:0;background:rgba(242,184,75,.55)}
+.sq.mv::after{content:"";position:absolute;inset:36%;border-radius:50%;background:rgba(15,20,30,.32)}
+.sq.cap::after{content:"";position:absolute;inset:4%;border-radius:50%;border:calc(var(--sq)*.07) solid rgba(220,60,60,.55)}
+.sq.mv:hover::after{background:rgba(242,184,75,.8)}
+.sq.hint::before{content:"";position:absolute;inset:0;background:rgba(92,184,255,.18)}
+#pieces{position:absolute;inset:0;pointer-events:none}
+.piece{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:transform .28s cubic-bezier(.3,.7,.3,1),opacity .3s;display:flex;align-items:center;justify-content:center}
+.piece .disc{width:70%;height:70%;border-radius:50%;display:grid;place-items:center;position:relative;margin-top:-10%;transition:transform .15s}
+.piece .disc svg{width:64%;height:64%}
+.piece.sel .disc{transform:scale(1.1) translateY(-3%);box-shadow:0 0 0 3px var(--gold),0 8px 18px rgba(0,0,0,.45)}
+.piece .plabel{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:calc(var(--sq)*.125);font-weight:700;letter-spacing:.3px;padding:1px 5px;border-radius:5px;background:rgba(10,13,20,.78);color:#fff;white-space:nowrap}
+.piece.b .plabel{background:rgba(10,13,20,.78);color:#ffd98a}
+.piece.dying{opacity:0;transform-origin:center}
+.piece.bump .disc{animation:bump .4s}
+@keyframes bump{0%,100%{transform:none}25%{transform:translateX(-12%)}50%{transform:translateX(10%)}75%{transform:translateX(-5%)}}
+.floater{position:absolute;pointer-events:none;font-weight:800;color:#fff;font-size:calc(var(--sq)*.22);text-shadow:0 2px 6px rgba(0,0,0,.8);animation:floatup 1s forwards;transform:translate(-50%,-50%);white-space:nowrap}
+@keyframes floatup{from{opacity:1;margin-top:0}to{opacity:0;margin-top:calc(var(--sq)*-.8)}}
+
+.side{width:300px;display:flex;flex-direction:column;gap:14px}
+.side .card{padding:16px}
+.side h4{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-bottom:10px}
+.info-empty{color:var(--muted);font-size:14px;line-height:1.5}
+.loglist{max-height:200px;overflow:auto;font-size:13px;display:flex;flex-direction:column;gap:5px}
+.loglist div{color:#c7cfdc}
+.loglist .x{color:var(--red)}.loglist .s{color:var(--blue)}
+.calm{font-size:12px;color:var(--muted);margin-top:10px}
+.side .row{display:flex;gap:8px}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(5,7,11,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#modal.open{display:flex}
+.mbox{background:linear-gradient(180deg,#1b2232,#131824);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:640px;width:100%;max-height:90vh;overflow:auto;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.mbox h2{font-family:Georgia,serif;font-weight:normal;font-size:30px;margin-bottom:6px}
+.mbox .lead{color:var(--muted);margin-bottom:18px;line-height:1.5}
+.mbox .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.opt{display:flex;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;align-items:flex-start;background:rgba(255,255,255,.02)}
+.opt .grow{flex:1}
+.opt h3{font-size:16px;margin-bottom:6px}
+.end-title.win{color:var(--gold)}.end-title.lose{color:var(--red)}
+
+/* lobby */
+.lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.field label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+input[type=text]{background:#0e121a;border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:10px;font:inherit;outline:none}
+input[type=text]:focus{border-color:var(--gold)}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:38px;letter-spacing:8px;color:var(--gold);text-align:center;padding:16px;background:#0e121a;border-radius:12px;border:1px dashed #3a4760;margin:12px 0}
+.status{font-size:14px;color:var(--muted);margin-top:10px;min-height:20px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#c7cfdc;margin:10px 0;cursor:pointer}
+.chk input{accent-color:var(--gold);width:16px;height:16px}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:#1f283a;border:1px solid #33405a;padding:12px 20px;border-radius:12px;opacity:0;transition:.3s;z-index:60;pointer-events:none;font-weight:600}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:980px){.side{width:var(--bw)}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" onclick="goMenu()">
+    <svg viewBox="0 0 48 48" fill="currentColor"><path d="M8 16 L16 24 L24 10 L32 24 L40 16 L37 36 H11 Z"/><rect x="11" y="38" width="26" height="4" rx="1"/></svg>
+    <span>Chess<b>est</b></span>
+  </div>
+  <div class="topright">
+    <div class="pill" title="Campaign level">⚔ Lv <span id="lvlTop"></span></div>
+    <div class="pill" title="Coins"><span class="gem">◆</span><span id="coinTop"></span></div>
+  </div>
+</header>
+
+<!-- MENU -->
+<section class="screen active" id="menu"><div class="wrap">
+  <div class="hero">
+    <h1>One piece. <b>Endless ambition.</b></h1>
+    <p>You begin with a single Squire. Defeat bots to earn coins, then upgrade your pieces or recruit new ones. Take your army online and face a friend. Capture every enemy piece to win.</p>
+  </div>
+  <div class="grid4">
+    <div class="card mcard feature" onclick="startBot()">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M10 38 L30 18 L34 22 L14 42 Z M30 10 L38 18 L34 22 L26 14 Z M8 40 l4 -4 4 4 -4 4Z"/></svg></div>
+      <span class="tag">Campaign</span>
+      <h3 id="menuBattleTitle">Battle</h3>
+      <p id="menuBattleSub"></p>
+    </div>
+    <div class="card mcard" onclick="goBarracks()">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 6 L38 11 V23 C38 32 32 38 24 42 C16 38 10 32 10 23 V11 Z"/></svg></div>
+      <span class="tag">Barracks</span>
+      <h3>Upgrade &amp; Recruit</h3>
+      <p>Spend coins to promote your pieces up the ranks or add new Squires to your army.</p>
+    </div>
+    <div class="card mcard" onclick="goLobby()">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><circle cx="16" cy="16" r="7"/><circle cx="32" cy="16" r="7"/><path d="M4 40 C4 30 10 26 16 26 C22 26 28 30 28 40Z M22 40 C22 32 26 26 32 26 C38 26 44 30 44 40Z"/></svg></div>
+      <span class="tag">Multiplayer</span>
+      <h3>Play a Friend</h3>
+      <p>Host or join a room with a 5-letter code. You bring the armies you've built.</p>
+    </div>
+    <div class="card mcard" onclick="goCodex()">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M8 8 H22 C24 8 24 10 24 10 V42 C24 40 22 40 22 40 H8Z M40 8 H26 C24 8 24 10 24 10 V42 C24 40 26 40 26 40 H40Z"/></svg></div>
+      <span class="tag">Codex</span>
+      <h3>Know Your Pieces</h3>
+      <p>Every piece, how it moves, its special ability and how it upgrades.</p>
+    </div>
+  </div>
+  <div class="section-title"><span>Next battle</span></div>
+  <div class="card"><div class="vs-row"><div class="strip" id="menuMine"></div><div class="vs">vs</div><div class="strip" id="menuBot"></div></div></div>
+  <div class="section-title"><span>Record</span><button class="btn sm danger" onclick="resetProgress()">Reset progress</button></div>
+  <div class="card" id="menuStats" style="color:var(--muted)"></div>
+</div></section>
+
+<!-- BARRACKS -->
+<section class="screen" id="barracks"><div class="wrap">
+  <div class="bar-head">
+    <div><h2>Barracks</h2><p>Your army: <span id="armyCount"></span>. Click a name to rename a piece. Fallen pieces return after every battle.</p></div>
+    <div class="row" style="display:flex;gap:10px">
+      <button class="btn" onclick="goMenu()">← Menu</button>
+      <button class="btn primary" id="recruitBtn" onclick="recruit()">+ Recruit Squire <span class="cost">◆4</span></button>
+    </div>
+  </div>
+  <div class="units" id="armyList"></div>
+</div></section>
+
+<!-- CODEX -->
+<section class="screen" id="codex"><div class="wrap">
+  <div class="bar-head">
+    <div><h2>Codex</h2><p>Every piece moves differently. Unless it says otherwise, a piece cannot jump over others and captures by landing on an enemy.</p></div>
+    <button class="btn" onclick="goMenu()">← Menu</button>
+  </div>
+  <div class="units" id="codexList"></div>
+</div></section>
+
+<!-- LOBBY -->
+<section class="screen" id="lobby"><div class="wrap">
+  <div class="bar-head">
+    <div><h2>Multiplayer</h2><p>Peer-to-peer over the internet. Share the room code with your friend.</p></div>
+    <button class="btn" onclick="goMenu()">← Menu</button>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="field" style="margin:0"><label>Your name</label><input type="text" id="nameInput" maxlength="16" oninput="save.name=this.value.trim()||'Player';persist()"></div>
+  </div>
+  <div class="lobby">
+    <div class="card">
+      <span class="tag">Host</span><h3>Create a room</h3>
+      <p class="desc" style="margin-top:6px">You play White and move first.</p>
+      <label class="chk"><input type="checkbox" id="fairChk"> Fair mode: both players use the same standard army</label>
+      <button class="btn primary" id="hostBtn" onclick="hostGame()">Create room</button>
+      <div id="codeBox" style="display:none"><div class="code" id="roomCode"></div><button class="btn sm" onclick="copyCode()">Copy code</button></div>
+      <div class="status" id="hostStatus"></div>
+    </div>
+    <div class="card">
+      <span class="tag">Join</span><h3>Join a room</h3>
+      <div class="field"><label>Room code</label><input type="text" id="joinInput" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:4px;font-family:ui-monospace,Consolas,monospace"></div>
+      <button class="btn primary" onclick="joinGame()">Join</button>
+      <div class="status" id="joinStatus"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="game-layout">
+    <div class="board-col">
+      <div class="pbar" id="barTop"></div>
+      <div id="board"><div id="squares"></div><div id="pieces"></div></div>
+      <div class="pbar" id="barBot"></div>
+    </div>
+    <div class="side">
+      <div class="card"><h4>Selected piece</h4><div id="infoBox"></div></div>
+      <div class="card"><h4>Battle log</h4><div class="loglist" id="logList"></div><div class="calm" id="calmTxt"></div></div>
+      <div class="row"><button class="btn danger" style="flex:1" onclick="resign()">Resign</button><button class="btn" style="flex:1" onclick="leaveGame()">Menu</button></div>
+    </div>
+  </div>
+</section>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const ORTH=[[1,0],[-1,0],[0,1],[0,-1]], DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]], ALL8=[...ORTH,...DIAG];
+const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const TYPES={
+  squire:{name:'Squire',tier:1,value:1,pat:[{d:ORTH,n:2}],
+    move:'Moves 1 or 2 squares in a straight line: up, down, left or right. It cannot jump over pieces.',
+    ability:'No special ability. Every legend starts as a Squire.',up:['scout','rider','guardian']},
+  scout:{name:'Scout',tier:2,value:2,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any of the 8 directions, diagonals included. It cannot jump.',
+    ability:'Swift: covers more ground than any other early piece.',up:['lancer','seer']},
+  rider:{name:'Rider',tier:2,value:2.5,pat:[{d:KN,n:1,leap:true}],
+    move:'Jumps in an L-shape: 2 squares one way, then 1 square to the side.',
+    ability:'Leap: jumps straight over any piece in its way.',up:['wyvern','lancer']},
+  guardian:{name:'Guardian',tier:2,value:2.5,shield:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction.',
+    ability:'Shield: survives the first attack. The attacker bounces back, the shield breaks, and the turn ends.',up:['bastion']},
+  lancer:{name:'Lancer',tier:3,value:4.5,pat:[{d:ORTH,n:7}],
+    move:'Slides any number of squares in a straight line: up, down, left or right. It cannot jump.',
+    ability:'Charge: controls whole rows and columns from far away.',up:['sovereign']},
+  seer:{name:'Seer',tier:3,value:3.5,pat:[{d:DIAG,n:7},{d:ORTH,n:1}],
+    move:'Slides any number of squares diagonally, OR steps 1 square straight.',
+    ability:'Foresight: the straight step lets it switch square colours, so nowhere is safe from it.',up:['sovereign']},
+  wyvern:{name:'Wyvern',tier:3,value:4,pat:[{d:KN,n:1,leap:true},{d:ALL8,n:1}],
+    move:'Jumps in an L-shape like the Rider, OR steps 1 square in any direction.',
+    ability:'Leap & Claw: jumps over pieces and also fights up close.',up:['sovereign']},
+  bastion:{name:'Bastion',tier:3,value:4,shield:true,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction. It cannot jump.',
+    ability:'Shield: survives the first attack, like the Guardian, but moves faster.',up:['sovereign']},
+  sovereign:{name:'Sovereign',tier:4,value:8,pat:[{d:ALL8,n:7}],
+    move:'Slides any number of squares in any direction, straight or diagonal. It cannot jump.',
+    ability:'Dominion: the most powerful piece in the realm.',up:[]},
+};
+const COST={2:3,3:6,4:10}, RECRUIT=4, MAXARMY=10;
+const FAIR=['sovereign','lancer','seer','rider','guardian','squire','squire','squire'];
+const ICON={
+  squire:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="14" r="6.5"/><path d="M16 37 C16 29 19.5 24 24 22 C28.5 24 32 29 32 37 Z"/><rect x="12" y="36" width="24" height="6" rx="2"/></svg>',
+  scout:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4 L28.5 19.5 L44 24 L28.5 28.5 L24 44 L19.5 28.5 L4 24 L19.5 19.5 Z"/></svg>',
+  rider:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 42 V35 C14 29 19 26 21 22 L14 25 L10 20 L20 9 L22 4 L25 9 C33 11 37 19 35 35 V42 Z"/></svg>',
+  guardian:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 5 L39 10.5 V23 C39 32.5 32.5 39 24 43 C15.5 39 9 32.5 9 23 V10.5 Z"/></svg>',
+  lancer:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M12 6 h5 v5 h4.5 v-5 h5 v5 h4.5 v-5 h5 v11 l-4 3 v14 h4 v7 h-24 v-7 h4 v-14 l-4 -3 Z"/></svg>',
+  seer:'<svg viewBox="0 0 48 48" fill="currentColor"><path fill-rule="evenodd" d="M3 24 C11 11 37 11 45 24 C37 37 11 37 3 24 Z M32 24 A8 8 0 1 0 16 24 A8 8 0 1 0 32 24 Z"/><circle cx="24" cy="24" r="4.5"/></svg>',
+  wyvern:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M29 3 L11 27 H22 L17 45 L37 19 H26 Z"/></svg>',
+  bastion:'<svg viewBox="0 0 48 48" fill="currentColor"><path fill-rule="evenodd" d="M24 5 L39 10.5 V23 C39 32.5 32.5 39 24 43 C15.5 39 9 32.5 9 23 V10.5 Z M22 13 h4 v8 h8 v4 h-8 v11 h-4 v-11 h-8 v-4 h8 Z"/></svg>',
+  sovereign:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M6 15 L15 24 L24 8 L33 24 L42 15 L38 36 H10 Z"/><rect x="10" y="38" width="28" height="5" rx="1.5"/></svg>',
+};
+const NAMES=['Aldric','Brynn','Cedric','Dagny','Elric','Freya','Gareth','Hilde','Ivor','Juno','Kael','Lyra','Magnus','Nyx','Osric','Petra','Quill','Rowan','Sable','Tamsin','Ulric','Vesper','Wren','Xander','Yara','Zephyr','Bram','Cora','Dorian','Esme','Finn','Greta','Hale','Iris','Jory','Kestrel','Leif','Mira','Nolan','Orla'];
+const BOTNAMES=['Unit-7','Cog','Bolt','Rivet','Sprocket','Gizmo','Widget','Piston','Gear','Diode','Servo','Flux','Volt','Ratchet','Axle','Pixel'];
+const BOTS=['Pebble','Tinker','Gearhart','Copperjaw','Ironveil','Brassmind','Steelgrim','Cobaltine','Obsidian','The Architect'];
+const ROMAN=['','I','II','III','IV'];
+
+/* ================= SAVE ================= */
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function freshSave(){return{coins:0,level:1,wins:0,losses:0,name:'Player',army:[{uid:uid(),type:'squire',name:pick(NAMES)}]}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem('chessest-save'));if(s&&Array.isArray(s.army)&&s.army.length)return s}catch(e){}return freshSave()}
+let save=loadSave();
+function persist(){localStorage.setItem('chessest-save',JSON.stringify(save));$('#coinTop').textContent=save.coins;$('#lvlTop').textContent=save.level}
+function unusedName(){const used=new Set(save.army.map(u=>u.name));const free=NAMES.filter(n=>!used.has(n));return pick(free.length?free:NAMES)}
+
+/* ================= HELPERS ================= */
+function tok(type,side='w',cls='',shield){return `<div class="tok ${side} ${cls} ${shield?'shield':''}">${ICON[type]}</div>`}
+function tierTag(t){return `<span class="tier t${t}">TIER ${ROMAN[t]}</span>`}
+function diagram(type){
+  const cells=new Map();
+  for(const {d,n,leap} of TYPES[type].pat)for(const [dr,dc] of d)for(let k=1;k<=Math.min(n,3);k++){
+    const r=3+dr*k,c=3+dc*k;if(r<0||r>6||c<0||c>6)break;cells.set(r*7+c,leap?'leap':'reach')}
+  let h='';for(let r=0;r<7;r++)for(let c=0;c<7;c++){const k=r*7+c;h+=`<i class="${(r+c)%2?'d':'l'} ${r===3&&c===3?'me':''} ${cells.get(k)||''}"></i>`}
+  const hasLeap=TYPES[type].pat.some(p=>p.leap);
+  return `<div><div class="diag">${h}</div><div class="legend"><span>move</span>${hasLeap?'<span class="lp">jump</span>':''}</div></div>`;
+}
+function pieceDesc(type){const T=TYPES[type];return `<div class="desc"><p><b>Moves:</b> ${T.move}</p><p><b>Ability:</b> ${T.ability}</p></div>`}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function botName(l){return l<=BOTS.length?BOTS[l-1]:`The Architect Mk ${l-BOTS.length+1}`}
+function botArmy(level){
+  const rng=mulberry(level*7919+13);let budget=1+(level-1)*1.6;const arr=[];
+  const maxTier=level<3?1:level<5?2:level<8?3:4;
+  while(arr.length<MAXARMY){
+    const opts=Object.keys(TYPES).filter(t=>TYPES[t].value<=budget+.01&&TYPES[t].tier<=maxTier);
+    if(!opts.length)break;opts.sort((a,b)=>TYPES[b].value-TYPES[a].value);
+    const t=opts[Math.floor(rng()*Math.min(3,opts.length))];arr.push(t);budget-=TYPES[t].value}
+  if(!arr.length)arr.push('squire');
+  const names=[...BOTNAMES];return arr.map(t=>({type:t,name:names.splice(Math.floor(rng()*names.length),1)[0]}));
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function openModal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+/* sound */
+let AC=null;
+function tone(f,d=.08,type='sine',v=.08,delay=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={move:()=>tone(520,.07,'triangle'),cap:()=>{tone(300,.12,'square',.05);tone(180,.18,'triangle',.08,.05)},shield:()=>{tone(1200,.15,'sine',.06);tone(1600,.2,'sine',.04,.05)},
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.07,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.07,i*.15))};
+
+/* ================= SCREENS ================= */
+function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));window.scrollTo(0,0)}
+function goMenu(){if(G&&G.mode==='pvp'&&!G.over){if(!confirm('Leave the online match? This counts as resigning.'))return;resign(true)}
+  closeModal();cleanupNet();G=null;renderMenu();show('menu')}
+function renderMenu(){
+  persist();
+  $('#menuBattleTitle').textContent=`Battle ${botName(save.level)}`;
+  $('#menuBattleSub').textContent=`Level ${save.level} bot. Win to earn ◆${3+save.level} and unlock the next level.`;
+  $('#menuMine').innerHTML=save.army.map(u=>`<div class="mini-unit">${tok(u.type,'w','',TYPES[u.type].shield)}<div><div class="n">${esc(u.name)}</div><div class="t">${TYPES[u.type].name}</div></div></div>`).join('');
+  $('#menuBot').innerHTML=botArmy(save.level).map(u=>`<div class="mini-unit">${tok(u.type,'b','',TYPES[u.type].shield)}<div><div class="n">${u.name}</div><div class="t">${TYPES[u.type].name}</div></div></div>`).join('');
+  $('#menuStats').innerHTML=`<b style="color:var(--text)">${save.wins}</b> wins · <b style="color:var(--text)">${save.losses}</b> losses · ${save.army.length} piece${save.army.length>1?'s':''} in your army`;
+}
+function resetProgress(){if(confirm('Reset all progress? Your army and coins will be lost.')){save=freshSave();persist();renderMenu();toast('Progress reset')}}
+
+function goBarracks(){renderBarracks();show('barracks')}
+function renderBarracks(){
+  persist();
+  $('#armyCount').textContent=`${save.army.length}/${MAXARMY} pieces`;
+  const rb=$('#recruitBtn');rb.disabled=save.coins<RECRUIT||save.army.length>=MAXARMY;
+  $('#armyList').innerHTML=save.army.map(u=>{const T=TYPES[u.type];
+    return `<div class="card unit">
+      <div class="unit-top">${tok(u.type,'w','lg',T.shield)}<div><div class="uname" onclick="renamePiece('${u.uid}')" title="Click to rename">${esc(u.name)}</div><div class="utype">${T.name}${tierTag(T.tier)}</div></div></div>
+      <div class="body-row">${diagram(u.type)}${pieceDesc(u.type)}</div>
+      <div class="actions">${T.up.length?`<button class="btn sm primary" onclick="openUpgrade('${u.uid}')">Upgrade ↑</button>`:'<span class="maxed">★ Maximum rank</span>'}
+      ${save.army.length>1?`<button class="btn sm" onclick="dismiss('${u.uid}')">Dismiss</button>`:''}</div>
+    </div>`}).join('');
+}
+function renamePiece(id){const u=save.army.find(x=>x.uid===id);const n=prompt('New name for this piece:',u.name);if(n&&n.trim()){u.name=n.trim().slice(0,16);persist();renderBarracks()}}
+function dismiss(id){const u=save.army.find(x=>x.uid===id);if(confirm(`Dismiss ${u.name} the ${TYPES[u.type].name}? No refund.`)){save.army=save.army.filter(x=>x.uid!==id);persist();renderBarracks()}}
+function recruit(){if(save.coins<RECRUIT||save.army.length>=MAXARMY)return;save.coins-=RECRUIT;const u={uid:uid(),type:'squire',name:unusedName()};save.army.push(u);persist();renderBarracks();SFX.move();toast(`${u.name} the Squire joins your army!`)}
+function openUpgrade(id){
+  const u=save.army.find(x=>x.uid===id);const T=TYPES[u.type];
+  openModal(`<h2>Promote ${esc(u.name)}</h2><p class="lead">Currently a ${T.name}. Choose a new path. You have <b style="color:var(--gold)">◆${save.coins}</b>.</p>
+  ${T.up.map(t=>{const N=TYPES[t],c=COST[N.tier];return `<div class="opt">${tok(t,'w','lg',N.shield)}<div class="grow"><h3>${N.name}${tierTag(N.tier)}</h3><div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
+    <div style="margin-top:10px"><button class="btn sm primary" ${save.coins<c?'disabled':''} onclick="doUpgrade('${id}','${t}')">Promote <span class="cost">◆${c}</span></button></div></div></div>`}).join('')}
+  <div class="btns"><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function doUpgrade(id,t){const u=save.army.find(x=>x.uid===id);const c=COST[TYPES[t].tier];if(save.coins<c)return;save.coins-=c;u.type=t;persist();closeModal();renderBarracks();SFX.win();toast(`${u.name} is now a ${TYPES[t].name}!`)}
+
+function goCodex(){
+  $('#codexList').innerHTML=Object.keys(TYPES).map(t=>{const T=TYPES[t];return `<div class="card unit">
+    <div class="unit-top">${tok(t,'w','lg',T.shield)}<div><div class="uname" style="cursor:default">${T.name}</div><div class="utype">Value ${T.value}${tierTag(T.tier)}</div></div></div>
+    <div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
+    <div class="desc" style="margin-top:10px;color:var(--muted)">${T.up.length?'Upgrades to: '+T.up.map(x=>`<b>${TYPES[x].name}</b> (◆${COST[TYPES[x].tier]})`).join(', '):'Final form.'}</div></div>`}).join('')+
+  `<div class="card unit"><div class="uname" style="cursor:default;margin-bottom:10px">Rules</div><div class="desc">
+    <p><b>Goal:</b> capture every enemy piece. If you lose all of yours, you lose.</p>
+    <p><b>Capturing:</b> move onto an enemy's square. Shielded pieces (blue ring) block the first hit.</p>
+    <p><b>Stuck:</b> a side with no legal move on its turn loses.</p>
+    <p><b>Stalemate:</b> 60 moves in a row with no capture or shield break ends in a draw.</p>
+    <p><b>Recruits:</b> Squire costs ◆${RECRUIT}. Promotions cost ◆3 / ◆6 / ◆10 by tier.</p></div></div>`;
+  show('codex');
+}
+
+/* ================= ENGINE ================= */
+const opp=s=>s==='w'?'b':'w';
+function at(s,r,c){return s.pieces.find(p=>p.r===r&&p.c===c)}
+function grid(s){const g=new Array(64).fill(null);for(const p of s.pieces)g[p.r*8+p.c]=p;return g}
+function movesFor(s,p,g=grid(s)){
+  const out=[];
+  for(const {d,n} of TYPES[p.type].pat)for(const [dr,dc] of d)for(let k=1;k<=n;k++){
+    const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
+    const q=g[r*8+c];if(q){if(q.side!==p.side)out.push({id:p.id,r,c,cap:true,val:TYPES[q.type].value});break}
+    out.push({id:p.id,r,c})}
+  return out;
+}
+function allMoves(s,side){const g=grid(s);const out=[];for(const p of s.pieces)if(p.side===side)out.push(...movesFor(s,p,g));return out}
+function clone(s){return{pieces:s.pieces.map(p=>({...p})),turn:s.turn,since:s.since}}
+function applyMove(s,m){
+  const p=s.pieces.find(x=>x.id===m.id);const t=s.pieces.find(x=>x.r===m.r&&x.c===m.c);let ev='move';
+  if(t){if(t.shield){t.shield=false;ev='shield'}else{s.pieces=s.pieces.filter(x=>x!==t);ev='capture'}}
+  if(ev!=='shield'){p.r=m.r;p.c=m.c}
+  s.since=ev==='move'?s.since+1:0;s.turn=opp(s.turn);
+  return{ev,p,t};
+}
+function outcome(s){
+  if(!s.pieces.some(p=>p.side==='w'))return 'b';
+  if(!s.pieces.some(p=>p.side==='b'))return 'w';
+  if(!allMoves(s,s.turn).length)return opp(s.turn);
+  if(s.since>=60)return 'draw';
+  return null;
+}
+function buildState(wArmy,bArmy){
+  const pieces=[];const order=[3,4,2,5,1,6,0,7];
+  [[wArmy,'w'],[bArmy,'b']].forEach(([army,side])=>{
+    [...army].sort((a,b)=>TYPES[b.type].value-TYPES[a.type].value).slice(0,MAXARMY).forEach((u,i)=>{
+      const row=i<8?(side==='w'?7:0):(side==='w'?6:1);
+      pieces.push({id:side+i,type:u.type,name:String(u.name).slice(0,16),side,r:row,c:order[i%8],shield:!!TYPES[u.type].shield})})});
+  return{pieces,turn:'w',since:0};
+}
+
+/* ---- bot AI ---- */
+function evaluate(s,side){
+  let sc=0,mat=0;const mine=[],theirs=[];
+  for(const p of s.pieces){
+    const v=TYPES[p.type].value+(p.shield?.8:0);
+    const pos=.04*(3.5-Math.abs(3.5-p.c))+.03*(3.5-Math.abs(3.5-p.r));
+    if(p.side===side){sc+=v+pos;mat+=v;mine.push(p)}else{sc-=v+pos;mat-=v;theirs.push(p)}
+  }
+  const dist=(a,B)=>Math.min(...B.map(b=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c))));
+  if(theirs.length&&mine.length){
+    if(mat>.4)sc-=.04*mine.reduce((a,p)=>a+dist(p,theirs),0);
+    else if(mat<-.4)sc+=.04*theirs.reduce((a,p)=>a+dist(p,mine),0);
+  }
+  return sc;
+}
+function negamax(s,depth,a,b){
+  const me=s.turn;
+  if(!s.pieces.some(p=>p.side===me))return -1000-depth;
+  if(depth===0)return evaluate(s,me);
+  const ms=allMoves(s,me);if(!ms.length)return -900;
+  ms.sort((x,y)=>(y.val||0)-(x.val||0));
+  let best=-Infinity;
+  for(const m of ms){const c=clone(s);applyMove(c,m);const v=-negamax(c,depth-1,-b,-a);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}
+  return best;
+}
+function botPick(s,level){
+  const ms=allMoves(s,s.turn);if(!ms.length)return null;
+  const rnd=level===1?.35:level===2?.2:level===3?.08:0;
+  if(Math.random()<rnd)return pick(ms);
+  const oppCount=allMoves(s,opp(s.turn)).length;
+  const work=ms.length*oppCount;
+  const depth=(level>=6&&work<=700)?4:(level>=3&&work<=2500)?3:2;
+  const noise=level<=3?.5:level<=6?.15:.03;
+  ms.sort((x,y)=>(y.val||0)-(x.val||0));
+  let best=ms[0],bv=-Infinity;
+  for(const m of ms){const c=clone(s);applyMove(c,m);const v=-negamax(c,depth-1,-Infinity,Infinity)+Math.random()*noise;if(v>bv){bv=v;best=m}}
+  return best;
+}
+
+/* ================= GAME ================= */
+let G=null;
+const FILES='abcdefgh';
+const sqName=(r,c)=>FILES[c]+(8-r);
+
+function startBot(){
+  const lvl=save.level;
+  G={mode:'bot',state:buildState(save.army,botArmy(lvl)),my:'w',sel:null,inspect:null,last:null,log:[],over:false,busy:false,
+     names:{w:save.name||'You',b:botName(lvl)},subs:{w:'You',b:`Bot · Level ${lvl}`},level:lvl,caps:{w:[],b:[]}};
+  initBoard();show('game');render();
+  addLog(`Battle vs ${botName(lvl)} begins. You move first.`,'');renderLog();
+}
+function startPvp(state,my,names){
+  G={mode:'pvp',state,my,sel:null,inspect:null,last:null,log:[],over:false,busy:false,names,subs:{w:'White · moves first',b:'Black'},caps:{w:[],b:[]}};
+  closeModal();initBoard();show('game');render();
+  addLog(`Online match: ${esc(names.w)} vs ${esc(names.b)}.`,'');renderLog();
+}
+function flip(){return G.my==='b'}
+function initBoard(){
+  const sq=$('#squares');sq.innerHTML='';$('#pieces').innerHTML='';
+  for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){
+    const r=flip()?7-dr:dr,c=flip()?7-dc:dc;const d=document.createElement('div');
+    d.className='sq '+((r+c)%2?'dark':'light');d.dataset.k=r*8+c;
+    if(dc===0)d.innerHTML+=`<span class="co rk">${8-r}</span>`;
+    if(dr===7)d.innerHTML+=`<span class="co fl">${FILES[c]}</span>`;
+    d.onclick=()=>clickSq(r,c);sq.appendChild(d)}
+}
+function canAct(){return G&&!G.over&&!G.busy&&G.state.turn===G.my}
+function clickSq(r,c){
+  if(!G||G.over)return;const p=at(G.state,r,c);
+  if(G.sel&&canAct()){const sp=G.state.pieces.find(x=>x.id===G.sel);
+    if(sp){const m=movesFor(G.state,sp).find(m=>m.r===r&&m.c===c);if(m){makeMove(m);return}}}
+  if(p){G.inspect=p.id;G.sel=(p.side===G.my&&canAct()&&G.sel!==p.id)?p.id:null}else G.sel=null;
+  render();
+}
+function addLog(html,cls){G.log.unshift({html,cls});if(G.log.length>80)G.log.pop()}
+function makeMove(m,remote){
+  const s=G.state;const p=s.pieces.find(x=>x.id===m.id);if(!p||p.side!==s.turn)return;
+  if(!movesFor(s,p).some(x=>x.r===m.r&&x.c===m.c))return;
+  const from={r:p.r,c:p.c};const res=applyMove(s,{id:m.id,r:m.r,c:m.c});
+  G.last={from:from.r*8+from.c,to:m.r*8+m.c};G.sel=null;
+  const who=`<b>${esc(p.name)}</b> (${TYPES[p.type].name})`;
+  if(res.ev==='capture'){G.caps[p.side].push(res.t.type);addLog(`${who} ${sqName(from.r,from.c)}×${sqName(m.r,m.c)}, captures ${esc(res.t.name)} the ${TYPES[res.t.type].name}`,'x');SFX.cap()}
+  else if(res.ev==='shield'){addLog(`${who} strikes ${esc(res.t.name)}'s shield at ${sqName(m.r,m.c)}. It breaks!`,'s');SFX.shield()}
+  else{addLog(`${who} ${sqName(from.r,from.c)} → ${sqName(m.r,m.c)}`,'');SFX.move()}
+  if(G.mode==='pvp'&&!remote)send({t:'move',m:{id:m.id,r:m.r,c:m.c}});
+  render();
+  if(res.ev==='shield'){bump(p.id);bump(res.t.id);floatText(m.r,m.c,'🛡 Blocked!')}
+  if(res.ev==='capture')floatText(m.r,m.c,'Captured!');
+  const o=outcome(s);if(o){setTimeout(()=>endGame(o),450);G.over=true;return}
+  if(G.mode==='bot'&&s.turn!==G.my){G.busy=true;render();setTimeout(botTurn,520)}
+}
+function botTurn(){if(!G||G.mode!=='bot'||G.over)return;const m=botPick(G.state,G.level);G.busy=false;if(m)makeMove(m,true)}
+function bump(id){const el=document.querySelector(`.piece[data-id="${id}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
+function floatText(r,c,txt){const dr=flip()?7-r:r,dc=flip()?7-c:c;const f=document.createElement('div');f.className='floater';f.textContent=txt;
+  f.style.left=(dc+.5)*12.5+'%';f.style.top=(dr+.3)*12.5+'%';$('#board').appendChild(f);setTimeout(()=>f.remove(),1000)}
+
+function render(){if(!G)return;renderPieces();renderSquares();renderBars();renderInfo();renderLog()}
+function renderPieces(){
+  const layer=$('#pieces');const seen=new Set();
+  for(const p of G.state.pieces){
+    seen.add(p.id);let el=layer.querySelector(`.piece[data-id="${p.id}"]`);
+    if(!el){el=document.createElement('div');el.className='piece '+p.side;el.dataset.id=p.id;
+      el.innerHTML=`<div class="disc">${ICON[p.type]}</div><div class="plabel">${TYPES[p.type].name}</div>`;layer.appendChild(el)}
+    const dr=flip()?7-p.r:p.r,dc=flip()?7-p.c:p.c;
+    el.style.transform=`translate(${dc*100}%,${dr*100}%)`;
+    el.classList.toggle('shielded',!!p.shield);el.classList.toggle('sel',G.sel===p.id);
+  }
+  layer.querySelectorAll('.piece').forEach(el=>{if(!seen.has(el.dataset.id)&&!el.classList.contains('dying')){el.classList.add('dying');setTimeout(()=>el.remove(),320)}});
+}
+function renderSquares(){
+  const sel=G.sel&&G.state.pieces.find(p=>p.id===G.sel);
+  const insp=!sel&&G.inspect&&G.state.pieces.find(p=>p.id===G.inspect);
+  const mv=new Map();if(sel)movesFor(G.state,sel).forEach(m=>mv.set(m.r*8+m.c,m.cap?'cap':'mv'));
+  const hint=new Set();if(insp&&!G.over)movesFor(G.state,insp).forEach(m=>hint.add(m.r*8+m.c));
+  document.querySelectorAll('#squares .sq').forEach(d=>{const k=+d.dataset.k;
+    d.classList.toggle('last',!!G.last&&(G.last.from===k||G.last.to===k));
+    d.classList.toggle('selsq',!!sel&&sel.r*8+sel.c===k);
+    d.classList.toggle('mv',mv.get(k)==='mv');d.classList.toggle('cap',mv.get(k)==='cap');
+    d.classList.toggle('hint',hint.has(k))});
+}
+function renderBars(){
+  const bar=(side)=>{const cnt=G.state.pieces.filter(p=>p.side===side).length;
+    return `<div class="who"><div class="dotside ${side}"></div><div><div class="nm">${esc(G.names[side])}</div><div class="sub">${G.subs[side]} · ${cnt} piece${cnt!==1?'s':''} left</div></div></div>
+    <div class="turnlbl">${G.mode==='bot'&&side!==G.my&&G.busy?'Thinking…':side===G.my?'Your turn':'Their turn'}</div>
+    <div class="caps">${G.caps[side].map(t=>tok(t,opp(side))).join('')}</div>`};
+  const top=opp(G.my),bot=G.my;
+  $('#barTop').innerHTML=bar(top);$('#barBot').innerHTML=bar(bot);
+  $('#barTop').classList.toggle('turn',!G.over&&G.state.turn===top);$('#barBot').classList.toggle('turn',!G.over&&G.state.turn===bot);
+}
+function renderInfo(){
+  const p=G.state.pieces.find(x=>x.id===(G.sel||G.inspect));
+  if(!p){$('#infoBox').innerHTML=`<div class="info-empty">Tap any piece to see its name, how it moves and what it does. Tap one of yours on your turn to move it.</div>`;return}
+  const T=TYPES[p.type];
+  $('#infoBox').innerHTML=`<div class="unit-top">${tok(p.type,p.side,'lg',p.shield)}<div><div class="uname" style="cursor:default">${esc(p.name)}</div><div class="utype">${T.name}${tierTag(T.tier)}${p.side===G.my?'':' · enemy'}</div></div></div>
+    <div class="body-row">${diagram(p.type)}${pieceDesc(p.type)}</div>
+    ${T.shield?`<div class="desc" style="margin-top:8px;color:${p.shield?'var(--blue)':'var(--muted)'}">Shield: ${p.shield?'intact':'broken'}</div>`:''}`;
+}
+function renderLog(){
+  $('#logList').innerHTML=G.log.map(l=>`<div class="${l.cls}">${l.html}</div>`).join('');
+  $('#calmTxt').textContent=`Quiet moves: ${G.state.since}/60 (draw at 60)`;
+}
+function endGame(o){
+  if(!G)return;G.over=true;G.sel=null;render();
+  const won=o===G.my,draw=o==='draw';let reward=0,extra='';
+  if(G.mode==='bot'){
+    if(won){reward=3+G.level;save.coins+=reward;save.wins++;save.level++;extra=`You earned <b style="color:var(--gold)">◆${reward}</b>. Level ${save.level} (${botName(save.level)}) is now unlocked.`}
+    else if(G.resigned){save.losses++;extra='You resigned. No coins this time.'}
+    else{reward=1;save.coins+=1;if(!draw)save.losses++;extra=`Consolation: <b style="color:var(--gold)">◆1</b>. Upgrade in the Barracks and try again.`}
+    persist();
+  }else extra=draw?'Neither side could break through.':won?`You defeated ${esc(G.names[opp(G.my)])}!`:`${esc(G.names[o])} wins this round.`;
+  won?SFX.win():SFX.lose();
+  const title=draw?'Draw':won?'Victory':'Defeat';
+  const btns=G.mode==='bot'
+    ?`<button class="btn" onclick="goMenu()">Menu</button><button class="btn" onclick="closeModal();goBarracks();G=null">Barracks</button><button class="btn primary" onclick="closeModal();startBot()">${won?'Next battle →':'Retry'}</button>`
+    :`<button class="btn" onclick="goMenu()">Menu</button><button class="btn" onclick="closeModal()">View board</button><button class="btn primary" onclick="requestRematch()">Rematch</button>`;
+  openModal(`<h2 class="end-title ${draw?'':won?'win':'lose'}">${title}</h2><p class="lead">${extra}</p><div class="btns">${btns}</div>`);
+}
+function resign(silent){
+  if(!G||G.over)return;
+  if(silent!==true&&!confirm('Resign this battle?'))return;
+  if(G.mode==='pvp')send({t:'resign'});
+  G.resigned=true;addLog('You resigned.','x');endGame(opp(G.my));
+}
+function leaveGame(){if(G&&G.mode==='bot'&&!G.over){if(!confirm('Leave the battle? It counts as a loss.'))return;G.over=true;save.losses++;persist()}goMenu()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open')&&!(G&&G.over))closeModal();else if(G){G.sel=null;render()}}});
+
+/* ================= MULTIPLAYER (PeerJS) ================= */
+let peer=null,conn=null;const MP={role:null,guest:null,fair:false};
+const PREFIX='chessest-v1-';
+function goLobby(){$('#nameInput').value=save.name||'Player';cleanupNet();$('#codeBox').style.display='none';$('#hostStatus').textContent='';$('#joinStatus').textContent='';$('#hostBtn').disabled=false;show('lobby')}
+function cleanupNet(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;MP.role=null}
+function send(o){if(conn&&conn.open)conn.send(o)}
+function rcode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
+function hostGame(){
+  if(typeof Peer==='undefined'){$('#hostStatus').textContent='Could not load PeerJS. Check your internet connection.';return}
+  cleanupNet();MP.role='host';MP.fair=$('#fairChk').checked;const code=rcode();
+  $('#hostBtn').disabled=true;$('#hostStatus').textContent='Opening room…';
+  peer=new Peer(PREFIX+code.toLowerCase());
+  peer.on('open',()=>{$('#roomCode').textContent=code;$('#codeBox').style.display='block';$('#hostStatus').textContent='Waiting for an opponent to join…'});
+  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;wireConn()});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){hostGame();return}$('#hostStatus').textContent='Error: '+e.type;$('#hostBtn').disabled=false});
+}
+function copyCode(){navigator.clipboard&&navigator.clipboard.writeText($('#roomCode').textContent);toast('Code copied')}
+function joinGame(){
+  const code=$('#joinInput').value.trim().toUpperCase();if(code.length!==5){$('#joinStatus').textContent='Enter the 5-character code.';return}
+  if(typeof Peer==='undefined'){$('#joinStatus').textContent='Could not load PeerJS. Check your internet connection.';return}
+  cleanupNet();MP.role='guest';$('#joinStatus').textContent='Connecting…';
+  peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true});wireConn()});
+  peer.on('error',e=>{$('#joinStatus').textContent=e.type==='peer-unavailable'?'Room not found. Check the code.':'Error: '+e.type});
+}
+function wireConn(){
+  conn.on('open',()=>{send({t:'hello',name:save.name||'Player',army:save.army.map(u=>({type:u.type,name:u.name}))});
+    (MP.role==='host'?$('#hostStatus'):$('#joinStatus')).textContent='Connected! Starting…'});
+  conn.on('data',onData);
+  conn.on('close',()=>{if(G&&G.mode==='pvp'&&!G.over){toast('Opponent disconnected');addLog('Opponent disconnected.','x');endGame(G.my)}else toast('Connection closed')});
+}
+function sanitizeArmy(a){return(Array.isArray(a)?a:[]).filter(u=>u&&TYPES[u.type]).slice(0,MAXARMY).map(u=>({type:u.type,name:String(u.name||'Piece').slice(0,16)}))}
+function fairArmy(){const n=[...NAMES];return FAIR.map(t=>({type:t,name:n.splice(Math.floor(Math.random()*n.length),1)[0]}))}
+function newMatch(){
+  const g=MP.guest;const mine=save.army.map(u=>({type:u.type,name:u.name}));
+  const state=buildState(MP.fair?fairArmy():mine,MP.fair?fairArmy():(g.army.length?g.army:[{type:'squire',name:'Squire'}]));
+  const names={w:save.name||'Host',b:g.name};
+  send({t:'start',state,names});startPvp(state,'w',names);
+}
+function onData(msg){
+  if(!msg||!msg.t)return;
+  if(msg.t==='hello'){if(MP.role==='host'){MP.guest={name:String(msg.name||'Guest').slice(0,16),army:sanitizeArmy(msg.army)};newMatch()}}
+  else if(msg.t==='start'&&MP.role==='guest'){startPvp(msg.state,'b',msg.names)}
+  else if(msg.t==='move'&&G&&G.mode==='pvp'&&!G.over&&G.state.turn!==G.my){makeMove(msg.m,true)}
+  else if(msg.t==='resign'&&G&&!G.over){addLog(`${esc(G.names[opp(G.my)])} resigned.`,'s');endGame(G.my)}
+  else if(msg.t==='rematch'&&MP.role==='host'){newMatch()}
+}
+function requestRematch(){
+  if(!conn||!conn.open){toast('Opponent is no longer connected');return}
+  if(MP.role==='host')newMatch();else{send({t:'rematch'});toast('Rematch requested…')}
+}
+
+renderMenu();
+</script>
+</body>
+</html>
