@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chessest</title>
+<meta name="theme-color" content="#0c0f15">
+<meta name="description" content="A chess-like tactics game: build an army, upgrade pieces, beat the bot or play friends online.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chessest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
@@ -152,7 +162,37 @@ button{font:inherit;cursor:pointer}
 .piece.sel .disc{transform:scale(1.1) translateY(-3%);box-shadow:0 0 0 3px var(--gold),0 8px 18px rgba(0,0,0,.45)}
 .plabel{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:calc(var(--sq)*.115);font-weight:700;padding:1px 4px;border-radius:5px;background:rgba(10,13,20,.8);color:#fff;white-space:nowrap;max-width:98%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .piece.b .plabel{color:#ffd98a}
-.piece.dying{opacity:0}
+.piece{z-index:2}
+.piece.dying{z-index:1;transition:none}
+.piece.dying .disc{animation:die .55s cubic-bezier(.3,.6,.4,1) forwards}
+.piece.dying .plabel,.piece.dying .lvb,.piece.dying .sbadge{opacity:0;transition:opacity .15s}
+@keyframes die{0%{transform:none;filter:none}
+  18%{transform:translateX(-6%) scale(1.05);filter:brightness(2.2) saturate(.3)}
+  32%{transform:translateX(5%) scale(1.12);filter:brightness(2.6) saturate(0)}
+  100%{transform:scale(.15) rotate(70deg);opacity:0;filter:brightness(3) blur(2px)}}
+.piece.lunge .disc{animation:lunge .32s ease-out}
+@keyframes lunge{0%{transform:none}40%{transform:scale(1.22)}100%{transform:none}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.fxring{position:absolute;width:calc(var(--sq)*.9);height:calc(var(--sq)*.9);margin:calc(var(--sq)*-.45) 0 0 calc(var(--sq)*-.45);border-radius:50%;border:calc(var(--sq)*.07) solid var(--c,#ffd98a);animation:fxring .55s ease-out forwards;box-shadow:0 0 18px var(--c,#ffd98a)}
+@keyframes fxring{from{transform:scale(.2);opacity:1}to{transform:scale(1.7);opacity:0;border-width:1px}}
+.fxflash{position:absolute;width:calc(var(--sq)*1.2);height:calc(var(--sq)*1.2);margin:calc(var(--sq)*-.6) 0 0 calc(var(--sq)*-.6);border-radius:50%;background:radial-gradient(circle,var(--c,#fff) 0%,transparent 65%);animation:fxflash .4s ease-out forwards;mix-blend-mode:screen}
+@keyframes fxflash{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.fxp{position:absolute;width:var(--s,8px);height:var(--s,8px);margin:calc(var(--s,8px)/-2) 0 0 calc(var(--s,8px)/-2);border-radius:var(--br,2px);background:var(--c,#fff);box-shadow:0 0 8px var(--c,#fff),0 0 0 1px rgba(0,0,0,.25);animation:fxp var(--d,.7s) cubic-bezier(.15,.7,.35,1) forwards}
+@keyframes fxp{0%{transform:translate(0,0) rotate(0);opacity:1}55%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--rot,180deg)) scale(.3);opacity:0}}
+.fxslash{position:absolute;width:calc(var(--sq)*1.1);height:calc(var(--sq)*1.1);margin:calc(var(--sq)*-.55) 0 0 calc(var(--sq)*-.55);animation:slash .45s ease-out forwards}
+.fxslash::before,.fxslash::after{content:"";position:absolute;left:0;top:50%;width:100%;height:calc(var(--sq)*.08);margin-top:calc(var(--sq)*-.04);border-radius:99px;background:linear-gradient(90deg,transparent,#fff 30%,#ffd23f 50%,#fff 70%,transparent);box-shadow:0 0 10px #ff9f3d;transform:rotate(45deg)}
+.fxslash::after{transform:rotate(-45deg)}
+@keyframes slash{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.05);opacity:1}100%{transform:scale(1.2);opacity:0}}
+.fxbolt{position:absolute;width:calc(var(--sq)*.22);height:calc(var(--sq)*.22);margin:calc(var(--sq)*-.11) 0 0 calc(var(--sq)*-.11);border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--c,#ffd98a) 45%,transparent 72%);box-shadow:0 0 14px var(--c,#ffd98a),0 0 30px var(--c,#ffd98a);transition:left .22s linear,top .22s linear}
+.fxscorch{position:absolute;width:calc(var(--sq)*.95);height:calc(var(--sq)*.95);margin:calc(var(--sq)*-.475) 0 0 calc(var(--sq)*-.475);border-radius:50%;background:radial-gradient(circle,rgba(20,10,5,.45),transparent 70%);animation:scorch 1.6s ease-out forwards}
+@keyframes scorch{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+#board.shake{animation:shake var(--sd,.35s) ease-out}
+#board.shake.big{--sd:.55s}
+@keyframes shake{0%,100%{translate:0 0}15%{translate:-5px 3px}30%{translate:5px -3px}45%{translate:-4px -2px}60%{translate:3px 3px}80%{translate:-2px 1px}}
+.pbtn{color:var(--text);cursor:pointer;font-family:inherit}
+.pbtn:hover{border-color:var(--gold)}
+.pbtn.install{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;border-color:transparent;font-weight:800}
+@media (prefers-reduced-motion:reduce){.fxslash,.fxp,.fxring,.fxflash,.fxscorch{display:none}#board.shake{animation:none}}
 .piece.bump .disc{animation:bump .4s}
 @keyframes bump{0%,100%{transform:none}25%{transform:translateX(-12%)}50%{transform:translateX(10%)}75%{transform:translateX(-5%)}}
 .piece.frozen .disc{box-shadow:0 0 0 2px #9fe3ff,0 0 16px rgba(159,227,255,.9)}
@@ -237,6 +277,8 @@ input[type=text]:focus{border-color:var(--gold)}
     <button onclick="goBarracks()">Barracks</button><button onclick="goLobby()">Multiplayer</button><button onclick="goCodex()">Codex</button>
   </nav>
   <div class="topright">
+    <button class="pill pbtn install" id="installBtn" onclick="installApp()" title="Install Chessest as an app" style="display:none">⬇ Install</button>
+    <button class="pill pbtn" id="soundBtn" onclick="toggleSound()" title="Sound on/off">🔊</button>
     <div class="pill" title="Campaign level">⚔ Lv <span id="lvlTop"></span></div>
     <div class="pill" title="Coins"><span class="gem">◆</span><span id="coinTop"></span></div>
   </div>
@@ -351,7 +393,7 @@ input[type=text]:focus{border-color:var(--gold)}
   <div class="game-layout">
     <div class="board-col">
       <div class="pbar" id="barTop"></div>
-      <div id="board"><div id="squares"></div><div id="pieces"></div></div>
+      <div id="board"><div id="squares"></div><div id="pieces"></div><div id="fx"></div></div>
       <div class="pbar" id="barBot"></div>
     </div>
     <div class="side">
@@ -669,11 +711,51 @@ function openModal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('op
 function closeModal(){$('#modal').classList.remove('open')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
-let AC=null;
-function tone(f,d=.08,type='sine',v=.08,delay=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
-const SFX={move:()=>tone(520,.07,'triangle'),cap:()=>{tone(300,.12,'square',.05);tone(180,.18,'triangle',.08,.05)},shield:()=>{tone(1200,.15,'sine',.06);tone(1600,.2,'sine',.04,.05)},
+/* ---- sound: everything is synthesized with WebAudio, no files needed ---- */
+let AC=null,MASTER=null,NOISE=null,soundOn=localStorage.getItem('chessest-sound')!=='off';
+function audio(){
+  if(!soundOn)return null;
+  try{
+    if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createDynamicsCompressor();MASTER.connect(AC.destination);
+      const len=AC.sampleRate;NOISE=AC.createBuffer(1,len,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}
+    if(AC.state==='suspended')AC.resume();return AC;
+  }catch(e){return null}
+}
+// tone(freq, duration, wave, volume, delay, slideTo)
+function tone(f,d=.08,type='sine',v=.08,delay=0,to){const ac=audio();if(!ac)return;try{const t=ac.currentTime+delay;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(MASTER);o.start(t);o.stop(t+d+.02)}catch(e){}}
+// noise(duration, volume, delay, filterType, freq, freqTo, Q)
+function noise(d=.1,v=.1,delay=0,ft='bandpass',f=1000,to,q=1){const ac=audio();if(!ac)return;try{const t=ac.currentTime+delay;const s=ac.createBufferSource();s.buffer=NOISE;const fl=ac.createBiquadFilter();fl.type=ft;fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(to)fl.frequency.exponentialRampToValueAtTime(to,t+d);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(MASTER);s.start(t,Math.random()*.5);s.stop(t+d+.02)}catch(e){}}
+const SFX={
+  move:()=>{tone(260,.06,'triangle',.09,0,170);noise(.04,.05,0,'bandpass',2400,null,2)},
+  cap:()=>{noise(.09,.16,.12,'bandpass',1800,500,1.2);tone(150,.28,'sine',.22,.12,45);tone(420,.12,'square',.035,.12,160);noise(.25,.05,.16,'lowpass',900,200)},
+  shield:()=>{tone(980,.35,'square',.03,.1);tone(1470,.4,'sine',.06,.1);tone(2210,.25,'sine',.03,.12);noise(.05,.08,.1,'highpass',5000)},
+  boom:()=>{noise(.7,.28,.05,'lowpass',1400,90,.7);tone(110,.6,'sine',.28,.05,28);noise(.15,.12,.05,'bandpass',600,null,.8)},
+  shoot:()=>{tone(1600,.2,'sawtooth',.035,0,240);noise(.18,.06,0,'bandpass',3000,800,3)},
+  freeze:()=>[2093,2637,3136,3951].forEach((f,i)=>tone(f,.25,'sine',.035,.08+i*.05)),
+  chill:()=>{tone(2637,.2,'sine',.04,.12);tone(3520,.25,'sine',.03,.17)},
+  reborn:()=>{tone(220,.6,'sawtooth',.03,.15,880);noise(.5,.06,.15,'bandpass',500,3000,2);tone(1318,.4,'sine',.05,.6)},
+  swap:()=>{noise(.3,.12,0,'bandpass',400,2600,3);tone(500,.12,'sine',.04,.05,900)},
+  mend:()=>{tone(784,.3,'sine',.05,.1);tone(1175,.4,'sine',.045,.2)},
+  leech:()=>{tone(300,.3,'triangle',.06,.2,120);tone(310,.3,'triangle',.04,.2,125)},
+  thorns:()=>{noise(.06,.15,.25,'highpass',2500);tone(700,.1,'square',.04,.25,200)},
+  burst:()=>{noise(.4,.18,.15,'lowpass',2500,200,.8);tone(900,.35,'sine',.05,.15,200)},
   buy:()=>{tone(880,.08,'triangle',.06);tone(1320,.12,'triangle',.06,.07)},
-  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.07,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.07,i*.15))};
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.08,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.34,'triangle',.08,i*.15))};
+function toggleSound(){soundOn=!soundOn;localStorage.setItem('chessest-sound',soundOn?'on':'off');updateSoundBtn();if(soundOn)SFX.move()}
+function updateSoundBtn(){const b=$('#soundBtn');if(b){b.textContent=soundOn?'🔊':'🔇';b.title=soundOn?'Sound on (click to mute)':'Sound off (click to unmute)'}}
+
+/* ---- install as an app (PWA) ---- */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installBtn').style.display=''});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('#installBtn').style.display='none';toast('Chessest installed! Find it in your apps.')});
+async function installApp(){
+  if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;if(r.outcome==='accepted')$('#installBtn').style.display='none';installEvt=null;return}
+  openModal(`<h2>Install Chessest</h2><p class="lead">Use your browser menu: <b>Install app</b> (Chrome/Edge) or <b>Share → Add to Home Screen</b> (iPhone/iPad).</p><div class="btns"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone&&/^https:$/.test(location.protocol))addEventListener('load',()=>$('#installBtn').style.display='');
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ================= SCREENS ================= */
 function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));window.scrollTo(0,0)}
@@ -1019,7 +1101,7 @@ function startPvp(state,my,names){
 }
 function flip(){return G.my==='b'}
 function initBoard(){
-  const sq=$('#squares');sq.innerHTML='';$('#pieces').innerHTML='';
+  const sq=$('#squares');sq.innerHTML='';$('#pieces').innerHTML='';$('#fx').innerHTML='';
   for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){
     const r=flip()?7-dr:dr,c=flip()?7-dc:dc;const d=document.createElement('div');
     d.className='sq '+((r+c)%2?'dark':'light');d.dataset.k=r*8+c;
@@ -1059,25 +1141,37 @@ function makeMove(m,remote){
     else if(TYPES[pType].explode&&mv.cap)addLog(`${who} explodes at ${to}!`,'x');
     else addLog(`${who} ${sqName(from.r,from.c)} → ${to}`,'');
   }
-  let snd='move';const fx=[],bumps=[];
+  const fx=[],bumps=[],sounds=new Set(),vis=[];
+  // Ranged hits (shots, and any strike that doesn't move the attacker onto the square) get a projectile first.
+  const ranged=!!mv.shoot;
+  const hitDelay=mv.kind==='swap'?0:ranged?230:150;
+  if(mv.shoot&&from){sounds.add('shoot');vis.push(()=>bolt(from,{r:mv.r,c:mv.c},side==='w'?'#ffd98a':'#ff8a5c'))}
   for(const e of res.ev){
     const nm=e.t?`<b>${esc(e.t.name)}</b> the ${TYPES[e.t.type].name}`:'';
-    if(e.k==='capture'){G.caps[opp(e.t.side)].push(e.t.type);addLog(`✖ ${nm} is destroyed`,'x');snd='cap';fx.push([e.r,e.c,'Destroyed!'])}
-    else if(e.k==='shield'){addLog(`🛡 ${nm}'s shield absorbs the hit`,'s');if(snd!=='cap')snd='shield';fx.push([e.r,e.c,'🛡 Blocked!']);bumps.push(e.t.id)}
-    else if(e.k==='reborn'){addLog(`🔥 ${nm} rises from the ashes!`,'s');if(snd!=='cap')snd='shield';fx.push([e.t.r,e.t.c,'🔥 Reborn!'])}
-    else if(e.k==='boom'){G.caps[opp(side)].push(e.t.type);snd='cap';fx.push([e.r,e.c,'💥 BOOM'])}
-    else if(e.k==='freeze'){addLog(`❄ ${e.n} enem${e.n>1?'ies are':'y is'} frozen`,'s');fx.push([e.r,e.c,'❄ Freeze!'])}
-    else if(e.k==='chill'){addLog(`❄ ${nm} is chilled and frozen`,'s');fx.push([e.r,e.c,'❄ Chilled'])}
-    else if(e.k==='mend'){addLog(`✚ ${e.n} all${e.n>1?'ies gain':'y gains'} a shield`,'s');fx.push([e.r,e.c,'✚ Blessed'])}
-    else if(e.k==='leech'){addLog(`🩸 ${nm} drains a shield`,'s');fx.push([e.r,e.c,'🩸 +Shield'])}
-    else if(e.k==='thorns'){addLog(`🌵 ${nm}'s thorns strike back!`,'x');fx.push([e.r,e.c,'🌵 Thorns'])}
-    else if(e.k==='burst'){addLog(`✴ ${nm} bursts with Last Light!`,'x');fx.push([e.r,e.c,'✴ Burst'])}
+    if(e.k==='capture'){G.caps[opp(e.t.side)].push(e.t.type);addLog(`✖ ${nm} is destroyed`,'x');sounds.add('cap');fx.push([e.r,e.c,'Destroyed!']);
+      vis.push(()=>impact(e.r,e.c,e.t.side==='w'?'#fff4dc':'#9aa6bd',hitDelay))}
+    else if(e.k==='shield'){addLog(`🛡 ${nm}'s shield absorbs the hit`,'s');sounds.add('shield');fx.push([e.r,e.c,'🛡 Blocked!']);bumps.push(e.t.id);
+      vis.push(()=>sparks(e.r,e.c,'#5cb8ff',hitDelay))}
+    else if(e.k==='reborn'){addLog(`🔥 ${nm} rises from the ashes!`,'s');sounds.add('cap');sounds.add('reborn');fx.push([e.t.r,e.t.c,'🔥 Reborn!']);
+      vis.push(()=>{impact(e.r,e.c,'#ff9f5a',hitDelay);flames(e.t.r,e.t.c,hitDelay+250)})}
+    else if(e.k==='boom'){G.caps[opp(side)].push(e.t.type);sounds.add('boom');fx.push([e.r,e.c,'💥 BOOM']);vis.push(()=>explode(e.r,e.c,hitDelay))}
+    else if(e.k==='freeze'){addLog(`❄ ${e.n} enem${e.n>1?'ies are':'y is'} frozen`,'s');sounds.add('freeze');fx.push([e.r,e.c,'❄ Freeze!']);vis.push(()=>frost(e.r,e.c,1.6,hitDelay+80))}
+    else if(e.k==='chill'){addLog(`❄ ${nm} is chilled and frozen`,'s');sounds.add('chill');fx.push([e.r,e.c,'❄ Chilled']);vis.push(()=>frost(e.r,e.c,.8,hitDelay+60))}
+    else if(e.k==='mend'){addLog(`✚ ${e.n} all${e.n>1?'ies gain':'y gains'} a shield`,'s');sounds.add('mend');fx.push([e.r,e.c,'✚ Blessed']);vis.push(()=>rise(e.r,e.c,'#5ee0a0',hitDelay+80))}
+    else if(e.k==='leech'){addLog(`🩸 ${nm} drains a shield`,'s');sounds.add('leech');fx.push([e.r,e.c,'🩸 +Shield']);vis.push(()=>rise(e.r,e.c,'#ff5a6e',hitDelay+200))}
+    else if(e.k==='thorns'){addLog(`🌵 ${nm}'s thorns strike back!`,'x');sounds.add('thorns');fx.push([e.r,e.c,'🌵 Thorns']);vis.push(()=>sparks(e.r,e.c,'#7bd96a',hitDelay+200))}
+    else if(e.k==='burst'){addLog(`✴ ${nm} bursts with Last Light!`,'x');sounds.add('burst');fx.push([e.r,e.c,'✴ Burst']);vis.push(()=>explode(e.r,e.c,hitDelay+120,'#fff1a8'))}
+    else if(e.k==='swap'){sounds.add('swap');vis.push(()=>{if(from)sparks(from.r,from.c,'#5cb8ff',0,6);sparks(mv.r,mv.c,'#5cb8ff',0,6)})}
   }
-  SFX[snd]();
+  if(!sounds.size)sounds.add('move');
+  sounds.forEach(k=>SFX[k]&&SFX[k]());
   if(G.mode==='pvp'&&!remote)send({t:'move',m:mv.pass?{pass:true}:{id:mv.id,r:mv.r,c:mv.c,shoot:!!mv.shoot,kind:mv.kind||''}});
   render();
-  bumps.forEach(bump);if(p&&bumps.length&&s.pieces.includes(p))bump(p.id);
-  fx.forEach((f,i)=>setTimeout(()=>floatText(f[0],f[1],f[2]),i*120));
+  vis.forEach(f=>f());
+  if(p&&s.pieces.includes(p)&&(sounds.has('cap')||sounds.has('shield')||sounds.has('boom')))lunge(p.id);
+  if(sounds.has('boom')||sounds.has('burst'))shake(true,hitDelay);else if(sounds.has('cap'))shake(false,hitDelay);
+  setTimeout(()=>{bumps.forEach(bump);if(p&&bumps.length&&s.pieces.includes(p)&&!ranged)bump(p.id)},hitDelay);
+  fx.forEach((f,i)=>setTimeout(()=>floatText(f[0],f[1],f[2]),hitDelay+i*120));
   const o=outcome(s);if(o){G.over=true;setTimeout(()=>endGame(o),450);return}
   scheduleNext();
 }
@@ -1089,6 +1183,46 @@ function scheduleNext(){
 }
 function botTurn(){if(!G||G.mode!=='bot'||G.over)return;const m=botPick(G.state,G.level);G.busy=false;if(m)makeMove(m,true)}
 function bump(id){const el=document.querySelector(`.piece[data-id="${id}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
+/* ---- capture & ability animations (drawn on the #fx layer above the pieces) ---- */
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fxPos(r,c){const dr=flip()?7-r:r,dc=flip()?7-c:c;return{x:(dc+.5)*12.5,y:(dr+.5)*12.5}}
+function fxEl(cls,r,c,delay,life,style){
+  if(!G)return;setTimeout(()=>{if(!G)return;const layer=$('#fx');if(!layer)return;const d=document.createElement('div');d.className=cls;const q=fxPos(r,c);
+    d.style.left=q.x+'%';d.style.top=q.y+'%';if(style)for(const k in style)d.style.setProperty(k,style[k]);layer.appendChild(d);setTimeout(()=>d.remove(),life)},delay||0);
+}
+const sqPx=()=>($('#board').clientWidth||480)/8;
+function particles(r,c,color,n,delay,o={}){
+  if(REDUCED)return;const S=sqPx();
+  for(let i=0;i<n;i++){
+    const a=(o.up?-Math.PI/2+(Math.random()-.5)*1.4:Math.random()*Math.PI*2),dist=S*(o.dist||.75)*(.45+Math.random()*.75);
+    const size=Math.max(3,S*(o.size||.09)*(.6+Math.random()*.8)),dur=(o.dur||.65)*(.75+Math.random()*.5);
+    fxEl('fxp',r,c,delay,dur*1000+60,{'--x':Math.cos(a)*dist+'px','--y':Math.sin(a)*dist+(o.up?0:S*.15)+'px','--c':Array.isArray(color)?pick(color):color,
+      '--s':size+'px','--d':dur+'s','--rot':(Math.random()*540-270)+'deg','--br':o.round||Math.random()<.4?'50%':'2px'});
+  }
+}
+function impact(r,c,color,delay=0){
+  fxEl('fxflash',r,c,delay,450,{'--c':'rgba(255,214,120,.95)'});
+  fxEl('fxslash',r,c,delay,500);
+  fxEl('fxring',r,c,delay,600,{'--c':'#ff9f3d'});
+  particles(r,c,['#ffd23f','#ff8a3d','#ff4d4d',color],22,delay,{dist:1.15,size:.13});
+}
+function sparks(r,c,color,delay=0,n=12){fxEl('fxring',r,c,delay,600,{'--c':color});particles(r,c,[color,color,'#ffffff'],n,delay,{dist:.75,size:.09,dur:.5,round:'50%'})}
+function explode(r,c,delay=0,core='#ffb347'){
+  fxEl('fxscorch',r,c,delay,1650);
+  fxEl('fxflash',r,c,delay,450,{'--c':'rgba(255,200,120,1)'});
+  fxEl('fxring',r,c,delay,600,{'--c':core});fxEl('fxring',r,c,delay+90,600,{'--c':'#ff6b3d'});
+  particles(r,c,['#ffd23f','#ff8a3d','#ff4d2d','#ffb347','#3a2e26'],36,delay,{dist:1.8,size:.16,dur:.85});
+}
+function frost(r,c,spread,delay=0){fxEl('fxring',r,c,delay,600,{'--c':'#3fb6ff'});particles(r,c,['#3fb6ff','#7fd4ff','#ffffff'],16,delay,{dist:spread,size:.1,dur:.8})}
+function rise(r,c,color,delay=0){particles(r,c,[color,color,'#ffffff'],12,delay,{up:true,dist:.8,size:.1,dur:.75,round:'50%'})}
+function flames(r,c,delay=0){fxEl('fxflash',r,c,delay,450,{'--c':'rgba(255,150,60,.9)'});particles(r,c,['#ff9f5a','#ffd98a','#ff5a3d'],18,delay,{up:true,dist:1,size:.09,dur:.9})}
+function bolt(from,to,color){
+  if(!G)return;const layer=$('#fx');const d=document.createElement('div');d.className='fxbolt';d.style.setProperty('--c',color);
+  const a=fxPos(from.r,from.c),b=fxPos(to.r,to.c);d.style.left=a.x+'%';d.style.top=a.y+'%';layer.appendChild(d);
+  void d.offsetWidth;d.style.left=b.x+'%';d.style.top=b.y+'%';setTimeout(()=>d.remove(),240);
+}
+function shake(big,delay=0){if(REDUCED)return;setTimeout(()=>{const b=$('#board');if(!b)return;b.classList.remove('shake','big');void b.offsetWidth;b.classList.add('shake');if(big)b.classList.add('big');setTimeout(()=>b.classList.remove('shake','big'),600)},delay)}
+function lunge(id){const el=document.querySelector(`.piece[data-id="${id}"]`);if(el){el.classList.remove('lunge');void el.offsetWidth;el.classList.add('lunge');setTimeout(()=>el.classList.remove('lunge'),350)}}
 function floatText(r,c,txt){if(!G)return;const dr=flip()?7-r:r,dc=flip()?7-c:c;const f=document.createElement('div');f.className='floater';f.textContent=txt;
   f.style.left=(dc+.5)*12.5+'%';f.style.top=(dr+.3)*12.5+'%';$('#board').appendChild(f);setTimeout(()=>f.remove(),1000)}
 
@@ -1104,7 +1238,7 @@ function renderPieces(){
     el.classList.toggle('shielded',p.shield>0);el.classList.toggle('frozen',!!p.frozen);el.classList.toggle('sel',G.sel===p.id);
     const b=el.querySelector('.sbadge');b.textContent=p.shield>1?p.shield:'';b.style.display=p.shield>1?'grid':'none';
   }
-  layer.querySelectorAll('.piece').forEach(el=>{if(!seen.has(el.dataset.id)&&!el.classList.contains('dying')){el.classList.add('dying');setTimeout(()=>el.remove(),320)}});
+  layer.querySelectorAll('.piece').forEach(el=>{if(!seen.has(el.dataset.id)&&!el.classList.contains('dying')){el.classList.add('dying');setTimeout(()=>el.remove(),580)}});
 }
 function renderSquares(){
   const sel=G.sel&&G.state.pieces.find(p=>p.id===G.sel);
@@ -1226,7 +1360,7 @@ function requestRematch(){
   if(MP.role==='host')newMatch();else{send({t:'rematch'});toast('Rematch requested…')}
 }
 
-renderMenu();
+renderMenu();updateSoundBtn();
 </script>
 </body>
 </html>
