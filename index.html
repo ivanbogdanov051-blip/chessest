@@ -260,6 +260,40 @@ button{font:inherit;cursor:pointer}
 /* compact (zoomed-out) menus so more fits on screen */
 #shop .wrap,#barracks .wrap,#codex .wrap{zoom:.8;max-width:1440px}
 .mbox.compact{zoom:.85;max-width:1100px}
+.t7{background:linear-gradient(90deg,#ff5d73,#ffc94d,#5ee0a0,#5cb8ff,#b07cff);color:#101318}
+.tok.tv7,.piece.tv7 .disc{outline:3px solid #ffc94d;outline-offset:1px;animation:tv7 3s linear infinite}
+@keyframes tv7{0%,100%{outline-color:#ff5d73}25%{outline-color:#ffc94d}50%{outline-color:#5ee0a0}75%{outline-color:#5cb8ff}}
+.piece.big{width:25%;height:25%}
+.piece.big .disc{width:80%;height:80%;margin-top:-6%}
+.piece.big .plabel{font-size:calc(var(--sq)*.2)}
+.piece.hidden{opacity:0!important;pointer-events:none}
+.piece.ghosted .disc{opacity:.45;filter:drop-shadow(0 0 8px #b07cff)}
+.ftok.fbig{position:absolute;left:0;top:0;width:200%;height:200%;z-index:3}
+.ftok.fbig .tok{width:72%;height:72%;margin-top:-8%}
+.ndot{display:none;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#e5484d;color:#fff;font-size:10px;font-weight:800;margin-left:6px;line-height:17px;vertical-align:1px}
+.ndot.on{display:inline-block}
+#dailyBtn.ready{animation:dpulse 1.4s ease-in-out infinite;border-color:var(--gold)}
+@keyframes dpulse{0%,100%{box-shadow:0 0 0 0 rgba(242,184,75,.7)}50%{box-shadow:0 0 0 7px rgba(242,184,75,0)}}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:18px 0}
+.day{border:1px solid var(--line);border-radius:12px;padding:12px 4px;text-align:center;background:rgba(255,255,255,.02);font-size:12px;color:var(--muted)}
+.day .dg{font-size:22px;display:block;margin:6px 0 2px}
+.day b{display:block;font-size:15px;color:var(--gold)}
+.day.done{opacity:.45}
+.day.today{border-color:var(--gold);box-shadow:0 0 18px rgba(242,184,75,.35);color:var(--text);transform:translateY(-3px)}
+@media(max-width:600px){.daygrid{grid-template-columns:repeat(4,1fr)}}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ach{display:flex;gap:14px;align-items:flex-start}
+.ach .ai{font-size:28px;filter:grayscale(1);opacity:.35;line-height:1}
+.ach.done .ai{filter:none;opacity:1}
+.ach.done{border-color:rgba(242,184,75,.5)}
+.ach h4{font-size:15px;margin-bottom:3px}
+.ach p{font-size:12.5px;color:var(--muted);line-height:1.4}
+.ach .grow{flex:1;min-width:0}
+.apbar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin:9px 0 8px;overflow:hidden}
+.apbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),#ffd98a)}
+.ach.claimed{opacity:.55}
+.ach-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.mcard.balanced .ic{color:#ff9a7a}
 .mbox.reveal-box{max-width:520px;text-align:center;overflow-x:hidden}
 .lbox{display:flex;flex-direction:column;border-color:color-mix(in srgb,var(--rc) 45%,var(--line))}
 .lbox .chest{display:grid;place-items:center;margin:4px 0 6px}
@@ -341,10 +375,11 @@ input[type=text]:focus{border-color:var(--gold)}
   </div>
   <nav class="nav">
     <button onclick="goMenu()">Home</button><button onclick="startBot()">Battle</button><button onclick="goFormation()">Formation</button><button onclick="goShop()">Shop</button>
-    <button onclick="goBarracks()">Barracks</button><button onclick="goLobby()">Multiplayer</button><button onclick="goCodex()">Codex</button>
+    <button onclick="goBarracks()">Barracks</button><button onclick="goLobby()">Multiplayer</button><button onclick="goCodex()">Codex</button><button onclick="goTrophies()">Trophies<span class="ndot" id="achDot"></span></button>
   </nav>
   <div class="topright">
     <button class="pill pbtn install" id="installBtn" onclick="installApp()" title="Install Chessest as an app" style="display:none">⬇ Install</button>
+    <button class="pill pbtn" id="dailyBtn" onclick="openDaily()" title="Daily reward">🎁</button>
     <button class="pill pbtn" id="soundBtn" onclick="toggleSound()" title="Sound on/off">🔊</button>
     <div class="pill" title="Campaign level">⚔ Lv <span id="lvlTop"></span></div>
     <div class="pill" title="Coins"><span class="gem">◆</span><span id="coinTop"></span></div>
@@ -381,6 +416,18 @@ input[type=text]:focus{border-color:var(--gold)}
     <div class="card mcard" onclick="goCodex()">
       <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M8 8 H22 C24 8 24 10 24 10 V42 C24 40 22 40 22 40 H8Z M40 8 H26 C24 8 24 10 24 10 V42 C24 40 26 40 26 40 H40Z"/></svg></div>
       <span class="tag">Codex</span><h3 id="codexCount">Know Your Pieces</h3><p>Every piece, how it moves, its special ability and how it promotes.</p>
+    </div>
+    <div class="card mcard balanced" onclick="openBalanced()">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 V41 M13 44 H35 M8 13 H40 M8 13 L2 27 H14 Z M40 13 L34 27 H46 Z"/></svg></div>
+      <span class="tag">Balanced Battle</span><h3>Double or Nothing</h3><p>Fight a bot with twice your army, twice your upgrades and extra buffs. Win to double your coins.</p>
+    </div>
+    <div class="card mcard" onclick="openDaily()">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><rect x="6" y="18" width="36" height="10" rx="2"/><rect x="9" y="28" width="30" height="16" rx="2"/><rect x="21" y="18" width="6" height="26" fill="#0005"/><path d="M24 18 C18 6 8 10 14 16 Z M24 18 C30 6 40 10 34 16 Z"/></svg></div>
+      <span class="tag">Daily Reward</span><h3 id="menuDailyTitle">Claim Your Gift</h3><p id="menuDailySub">Log in every day for bigger rewards. Day 7 gives a free Rare Chest piece.</p>
+    </div>
+    <div class="card mcard" onclick="goTrophies()">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 6 H34 V18 C34 25 30 29 24 30 C18 29 14 25 14 18 Z M14 9 H6 C6 17 9 21 14 22 Z M34 9 H42 C42 17 39 21 34 22 Z"/><rect x="21" y="30" width="6" height="7"/><rect x="14" y="37" width="20" height="6" rx="2"/></svg></div>
+      <span class="tag">Trophies</span><h3 id="menuAchTitle">Achievements</h3><p>Complete challenges and claim coin rewards.</p>
     </div>
   </div>
   <div class="section-title"><span>Next battle</span></div>
@@ -426,6 +473,15 @@ input[type=text]:focus{border-color:var(--gold)}
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="chips" id="codexTabs"></div><button class="btn" onclick="goMenu()">← Menu</button></div>
   </div>
   <div class="units" id="codexList"></div>
+</div></section>
+
+<!-- TROPHIES -->
+<section class="screen" id="trophies"><div class="wrap">
+  <div class="bar-head">
+    <div><h2>Trophies</h2><p id="achSummary"></p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="claimAllBtn" onclick="claimAllAch()">Claim all</button><button class="btn" onclick="goMenu()">← Menu</button></div>
+  </div>
+  <div class="achgrid" id="achList"></div>
 </div></section>
 
 <!-- LOBBY -->
@@ -751,6 +807,45 @@ const TYPES={
     move:'Slides any distance in any direction, or jumps in an L-shape.',ability:'Apotheosis: also borrows the moves of every adjacent piece, regains a shield every 3rd move, and rises again once.',up:[]},
   omegagolem:{name:'Omega Golem',tier:6,value:17,shield:5,thorns:true,regen:true,ward:true,pat:[{d:ORTH,n:2},{d:DIAG,n:1}],
     move:'Moves 1 or 2 squares straight, or 1 diagonally.',ability:'Last Wall: starts with 5 shields, regains a shield every 3rd move if it has none, can never be frozen, and whoever destroys it takes a hit.',up:[]},
+
+  /* ================= UNIQUE MECHANICS ================= */
+  frog:{name:'Frog',tier:1,value:1.4,pat:[{d:ORTH,n:1,mode:'move'},{d:ALL8,mode:'jumpcap'}],
+    move:'Steps 1 square straight, but cannot capture that way.',ability:'Leapfrog: captures by jumping over an adjacent enemy onto the empty square right behind it, like in checkers.',up:['grappler','slime','skirmisher']},
+  grappler:{name:'Grappler',tier:2,value:2.6,pat:[{d:ALL8,n:1},{d:ORTH,n:3,mode:'pull'}],
+    move:'Moves 1 square in any direction.',ability:'Hook: instead of moving, yanks the first enemy 2 or 3 squares away in a straight line right next to itself.',up:['lodestone','gale','mirrorknight']},
+  slime:{name:'Slime',tier:2,value:2.3,split:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction.',ability:'Mitosis: when destroyed, it splits into 2 Slimelings on nearby empty squares.',up:['gale','mirrorknight','watchtower']},
+  gale:{name:'Gale',tier:3,value:4,push:true,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Gust: after moving, blows every adjacent enemy 1 square away from it (if the square behind them is free).',up:['banshee','changeling','treant']},
+  lodestone:{name:'Lodestone',tier:3,value:4,shield:1,magnet:3,pat:[{d:ORTH,n:2}],
+    move:'Moves 1 or 2 squares straight.',ability:'Magnetism: starts with a shield. After moving, the nearest enemy in each of the 8 directions (up to 3 squares away) is pulled 1 square closer.',up:['banshee','treant','changeling']},
+  mirrorknight:{name:'Mirror Knight',tier:3,value:4.2,shield:1,reflect:true,pat:[{d:KN,n:1,leap:true},{d:ORTH,n:1}],
+    move:'Jumps in an L-shape, or steps 1 square straight.',ability:'Mirror Shield: starts with a shield, and shots aimed at it bounce back and hit the shooter instead.',up:['changeling','banshee','treant']},
+  watchtower:{name:'Watchtower',tier:3,value:3.8,shield:2,pat:[{d:ALL8,n:7,mode:'shoot'}],
+    move:'Cannot move at all.',ability:'Sentinel: shoots any enemy in a clear line in any direction, at any distance. Starts with 2 shields.',up:['treant','banshee']},
+  banshee:{name:'Banshee',tier:4,value:7.5,shatter:true,pat:[{d:ALL8,n:3,ghost:true}],
+    move:'Floats 1 to 3 squares in any direction, through pieces.',ability:'Wail: after moving, every enemy within 2 squares loses a shield.',up:['enchantress','archlich']},
+  changeling:{name:'Changeling',tier:4,value:7,transform:true,pat:[{d:ALL8,n:2},{d:KN,n:1,leap:true}],
+    move:'Moves 1 or 2 squares in any direction, or jumps in an L-shape.',ability:'Shapeshift: when it destroys an enemy by moving onto it, it turns into that kind of piece for the rest of the battle (keeping its shields).',up:['enchantress','doppel']},
+  treant:{name:'Treant',tier:4,value:7.5,shield:2,spawn:true,regen:true,pat:[{d:ALL8,n:1},{d:ORTH,n:2}],
+    move:'Moves 1 square in any direction, or 2 straight.',ability:'Seedling: starts with 2 shields and regains them over time. Every 2nd move it makes, it plants a Sapling on the square it left.',up:['enchantress','hydra']},
+  enchantress:{name:'Enchantress',tier:5,value:12,charm:true,pat:[{d:ALL8,n:2,mode:'move'},{d:ALL8,n:3,mode:'shoot'}],
+    move:'Moves 1 or 2 squares in any direction, but cannot capture by moving.',ability:'Charm: shoots up to 3 squares in any direction. Tier I and II enemies she hits switch to your side. Stronger enemies just take a normal hit.',up:['eventhorizon','oracle']},
+  eventhorizon:{name:'Event Horizon',tier:6,value:18,magnet:7,shatter:true,pat:[{d:ALL8,n:4},{d:TWO,n:1,leap:true}],
+    move:'Moves 1 to 4 squares in any direction, or jumps exactly 2 squares in any direction.',ability:'Gravity Well: after moving, pulls the nearest enemy in every direction 1 square closer (any distance) and strips a shield from every enemy within 2 squares.',up:[]},
+  /* summoned in battle only */
+  slimeling:{name:'Slimeling',tier:1,token:true,value:.7,pat:[{d:ORTH,n:1}],
+    move:'Moves 1 square straight.',ability:'Leftover: appears when a Slime is destroyed. Cannot be recruited.',up:[]},
+  sapling:{name:'Sapling',tier:1,token:true,value:.8,shield:1,pat:[{d:ORTH,n:1,mode:'move'},{d:DIAG,n:1,mode:'cap'}],
+    move:'Steps 1 square straight, and captures 1 square diagonally.',ability:'Sprout: planted by a Treant, with 1 shield. Cannot be recruited.',up:[]},
+
+  /* ================= OWNER TIER ================= */
+  trojan:{name:'Trojan Pawn',tier:7,value:5,clone:true,noUp:true,unique:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction.',ability:'Wooden Horse: every time it moves, it leaves a copy of itself on the square it left, and every copy does the same. You can only own one. Cannot be upgraded.',up:[]},
+  titangolem:{name:'Titan Golem',tier:7,value:15,big:true,shield:5,hardshield:true,noUp:true,pat:[{d:TWO_O,n:1,leap:true},{d:DIAG,n:2}],
+    move:'Takes up 4 squares (2×2). Jumps exactly 2 squares straight, or moves 1 or 2 squares diagonally. The lit squares show where its top-left corner lands.',ability:'Colossus: crushes every enemy under all 4 squares it lands on. Starts with 5 shields that nothing can pierce. Cannot be upgraded.',up:[]},
+  ninja:{name:'Ninja',tier:7,value:9,ninja:true,noUp:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Cannot be upgraded.',up:[]},
 };
 // extra promotion paths so old pieces can reach the new ones
 [['acolyte','zealot'],['militia','shieldmaiden'],['cryomancer','frostqueen'],['juggernaut','behemoth'],['lancer','grandmaster'],['vampire','kraken'],['sniper','stormlord'],['cleric','seraph'],['golem','behemoth'],['ranger','stormlord']].forEach(([a,b])=>TYPES[a].up.push(b));
@@ -759,6 +854,8 @@ const TYPES={
  ['leviathan','dreadnought'],['leviathan','colossus'],['lich','archlich'],['lich','reaver'],['titan','colossus'],['titan','highwarden'],['dragon','elderwyrm'],['dragon','hydra'],
  ['valkyrie','nightblade'],['valkyrie','reaver'],['valkyrie','empress'],['chronomancer','winterking'],['chronomancer','doppel'],['frostqueen','winterking'],['frostqueen','tempest'],
  ['behemoth','colossus'],['behemoth','dreadnought'],['seraph','hierophant'],['seraph','highwarden'],['seraph','pegasus'],['kraken','dreadnought'],['kraken','reaver'],
+ ['pikeman','grappler'],['page','slime'],['crossbowman','watchtower'],['bramble','mirrorknight'],['scout','gale'],['guardian','lodestone'],
+ ['druid','treant'],['mimic','changeling'],['wraith','banshee'],['tempest','eventhorizon'],
  ['grandmaster','empress'],['grandmaster','doppel'],['grandmaster','pegasus'],['stormlord','tempest'],['stormlord','bombard']].forEach(([a,b])=>TYPES[a].up.push(b));
 const COST={2:3,3:6,4:10,5:45,6:150};
 const recruitCost=t=>Math.max(1,Math.ceil(3+TYPES[t].value)-(save&&save.buffs.includes('charter')?2:0));
@@ -966,11 +1063,29 @@ const ICON={
   arbiter:S2+'<path d="M24 4 V40 M14 44 H34 M8 12 H40 M8 12 L2 26 H14 Z M40 12 L34 26 H46 Z"/>'+E,
   ascendant:S1+'<path d="M24 2 L39 18 H31 V28 H17 V18 H9 Z"/><rect x="17" y="32" width="14" height="4" rx="1"/><rect x="17" y="39" width="14" height="4" rx="1"/>'+E,
   omegagolem:S2+'<path d="M7 42 H18 V35 C11 32 8 26 8 20 A16 16 0 0 1 40 20 C40 26 37 32 30 35 V42 H41"/>'+E,
+  frog:S1+'<ellipse cx="24" cy="29" rx="17" ry="12"/><circle cx="14" cy="15" r="6.5"/><circle cx="34" cy="15" r="6.5"/><path d="M3 43 L12 35 L16 39 Z M45 43 L36 35 L32 39 Z"/>'+E,
+  grappler:S2+'<path d="M8 41 L29 20"/><path d="M29 20 C28 10 39 7 42 13 C45 19 40 24 35 22"/><path d="M35 22 L29 20 L30 27"/>'+E,
+  slime:S1+'<path d="M6 40 C6 24 14 10 24 10 C34 10 42 24 42 40 C38 44 34 40 30 43 C26 46 22 40 18 43 C14 46 10 42 6 40 Z M16 25 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z M26 25 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z" fill-rule="evenodd"/>'+E,
+  gale:S2+'<path d="M5 16 H30 C37 16 37 7 30 7"/><path d="M5 26 H38 C45 26 45 35 38 35"/><path d="M5 36 H22"/>'+E,
+  lodestone:S2+'<path d="M12 7 V24 A12 12 0 0 0 36 24 V7"/><path d="M7 8 H17 M31 8 H41"/>'+E,
+  mirrorknight:S1+'<path d="M24 3 L40 9 V22 C40 33 33 40 24 45 C15 40 8 33 8 22 V9 Z M15 13 L23 13 L14 29 Z M27 33 L33 22 L33 31 Z" fill-rule="evenodd"/>'+E,
+  watchtower:S1+'<path d="M12 4 H17 V9 H21 V4 H27 V9 H31 V4 H36 V15 H12 Z"/><path d="M15 17 H33 L35 40 H13 Z M21 23 H27 V31 H21 Z" fill-rule="evenodd"/><rect x="9" y="40" width="30" height="5" rx="2"/>'+E,
+  banshee:S1+'<path d="M24 3 C34 3 40 11 40 22 V44 L35 39 L30 44 L24 39 L18 44 L13 39 L8 44 V22 C8 11 14 3 24 3 Z M15 17 L22 21 L15 24 Z M33 17 L26 21 L33 24 Z M19 30 C21 36 27 36 29 30 Z" fill-rule="evenodd"/>'+E,
+  changeling:S1+'<path d="M4 24 C4 12 14 5 24 5 V43 C14 43 4 36 4 24 Z"/><path d="M27 5 C37 6 44 14 44 24 C44 34 37 42 27 43 C31 37 33 31 33 24 C33 17 31 11 27 5 Z" opacity=".55"/>'+E,
+  treant:S1+'<circle cx="24" cy="14" r="11"/><circle cx="12" cy="22" r="8"/><circle cx="36" cy="22" r="8"/><path d="M20 24 H28 V36 L34 44 H14 L20 36 Z"/>'+E,
+  enchantress:S1+'<path d="M24 42 C10 32 4 24 4 16 C4 9 9 5 15 5 C19 5 22 7 24 11 C26 7 29 5 33 5 C39 5 44 9 44 16 C44 24 38 32 24 42 Z M24 16 L26 21 L31 21 L27 24 L29 29 L24 26 L19 29 L21 24 L17 21 L22 21 Z" fill-rule="evenodd"/>'+E,
+  eventhorizon:S2+'<path d="M24 24 m-2 0 a2 2 0 1 1 4 0 a6 6 0 1 1 -12 0 a10 10 0 1 1 20 0 a14 14 0 1 1 -28 0 a18 18 0 1 1 36 0" stroke-width="4"/>'+E,
+  slimeling:S1+'<path d="M12 38 C12 26 18 18 24 18 C30 18 36 26 36 38 Z"/>'+E,
+  sapling:S1+'<rect x="22" y="22" width="4" height="19" rx="2"/><path d="M24 25 C14 25 8 17 10 8 C18 8 24 14 24 25 Z M24 21 C30 13 38 13 40 17 C38 23 30 25 24 21 Z"/><rect x="12" y="40" width="24" height="4" rx="2"/>'+E,
+  trojan:S1+'<path d="M14 37 L16 27 C10 25 8 19 12 15 L22 4 L26 8 L30 4 L32 10 C38 14 40 21 38 27 L34 37 Z"/><rect x="8" y="36" width="32" height="4" rx="1"/><circle cx="15" cy="43" r="3.5"/><circle cx="33" cy="43" r="3.5"/>'+E,
+  titangolem:S1+'<path d="M8 8 H40 V25 H45 V36 H37 V45 H28 V36 H20 V45 H11 V36 H3 V25 H8 Z M14 14 H20 V20 H14 Z M28 14 H34 V20 H28 Z" fill-rule="evenodd"/>'+E,
+  ninja:S1+'<path d="M24 4 C35 4 42 12 42 24 C42 36 35 44 24 44 C13 44 6 36 6 24 C6 12 13 4 24 4 Z M8 19 H40 V29 H8 Z" fill-rule="evenodd"/><circle cx="18" cy="24" r="2.6"/><circle cx="30" cy="24" r="2.6"/><path d="M40 20 L47 14 L46 24 Z"/>'+E,
 };
 const NAMES=['Aldric','Brynn','Cedric','Dagny','Elric','Freya','Gareth','Hilde','Ivor','Juno','Kael','Lyra','Magnus','Nyx','Osric','Petra','Quill','Rowan','Sable','Tamsin','Ulric','Vesper','Wren','Xander','Yara','Zephyr','Bram','Cora','Dorian','Esme','Finn','Greta','Hale','Iris','Jory','Kestrel','Leif','Mira','Nolan','Orla'];
 const BOTNAMES=['Unit-7','Cog','Bolt','Rivet','Sprocket','Gizmo','Widget','Piston','Gear','Diode','Servo','Flux','Volt','Ratchet','Axle','Pixel'];
 const BOTS=['Pebble','Tinker','Gearhart','Copperjaw','Ironveil','Brassmind','Steelgrim','Cobaltine','Obsidian','The Architect'];
-const ROMAN=['','I','II','III','IV','V','VI'];
+const ROMAN=['','I','II','III','IV','V','VI','OWNER'];
+const OWNER=['trojan','titangolem','ninja'],OWNER_COST=1000;
 const SLOT_ORDER=[3,4,2,5,1,6,0,7];
 
 /* ================= SAVE ================= */
@@ -978,8 +1093,9 @@ const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function freshSave(){return{coins:0,level:1,wins:0,losses:0,name:'Player',buffs:[],army:[{uid:uid(),type:'squire',name:pick(NAMES),perks:{}}]}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem('chessest-save'));if(s&&Array.isArray(s.army)&&s.army.length){s.buffs=s.buffs||[];s.army=s.army.filter(u=>TYPES[u.type]);s.army.forEach(u=>u.perks=u.perks||{});if(s.army.length)return s}}catch(e){}return freshSave()}
+const STATS0={kills:0,boxes:0,sold:0,perks:0,bwins:0,pvp:0,bestStreak:0,maxCoins:0};
+function freshSave(){return{coins:0,level:1,wins:0,losses:0,name:'Player',buffs:[],stats:{...STATS0},daily:{last:'',streak:0},achClaimed:[],army:[{uid:uid(),type:'squire',name:pick(NAMES),perks:{}}]}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem('chessest-save'));if(s&&Array.isArray(s.army)&&s.army.length){s.buffs=s.buffs||[];s.stats={...STATS0,...(s.stats||{})};s.daily=s.daily||{last:'',streak:0};s.achClaimed=s.achClaimed||[];s.army=s.army.filter(u=>TYPES[u.type]);s.army.forEach(u=>u.perks=u.perks||{});if(s.army.length)return s}}catch(e){}return freshSave()}
 var save=null;save=loadSave();
 const hasBuff=k=>save.buffs.includes(k);
 const sizeLimit=b=>Math.min(b.includes('legion')?24:b.includes('grandarmy')?20:b.includes('barracks')?16:10,(b.includes('deep')?3:2)*8);
@@ -988,23 +1104,35 @@ const deployRows=(buffs=save.buffs)=>buffs.includes('deep')?[7,6,5]:[7,6];
 const lvOf=u=>Object.values(u.perks||{}).reduce((a,b)=>a+b,0);
 const shieldOf=u=>(TYPES[u.type].shield||0)+((u.perks&&u.perks.armor)||0)+((u.perks&&u.perks.plate)?2:0);
 function autoSlots(rows){const out=[];for(const r of rows)for(const c of SLOT_ORDER)out.push({r,c});return out}
-function ensurePositions(){
-  const rows=deployRows();const taken=new Set();
-  for(const u of save.army){const p=u.pos;if(p&&rows.includes(p.r)&&p.c>=0&&p.c<8&&!taken.has(p.r*8+p.c))taken.add(p.r*8+p.c);else u.pos=null}
+const isBig=t=>!!TYPES[t].big;
+const cellsOf=(t,r,c)=>isBig(t)?[[r,c],[r+1,c],[r,c+1],[r+1,c+1]]:[[r,c]];
+const covers0=(u,r,c)=>!!u.pos&&cellsOf(u.type,u.pos.r,u.pos.c).some(([y,x])=>y===r&&x===c);
+// Places an army on its deployment rows (player's point of view). Keeps valid saved spots, auto-fills the rest.
+// Big (2x2) pieces go first. Returns {r,c} per unit, or null if there's no room left for it.
+function placeArmy(army,rows){
+  const taken=new Set(),res=army.map(()=>null);
+  const fits=(t,r,c)=>cellsOf(t,r,c).every(([y,x])=>rows.includes(y)&&x>=0&&x<8&&!taken.has(y*8+x));
+  const take=(t,r,c)=>cellsOf(t,r,c).forEach(([y,x])=>taken.add(y*8+x));
+  army.forEach((u,i)=>{const p=u.pos;if(p&&Number.isInteger(p.r)&&Number.isInteger(p.c)&&fits(u.type,p.r,p.c)){take(u.type,p.r,p.c);res[i]={r:p.r,c:p.c}}});
+  const order=army.map((u,i)=>i).filter(i=>!res[i]).sort((a,b)=>(isBig(army[b].type)-isBig(army[a].type))||TYPES[army[b].type].value-TYPES[army[a].type].value);
   const slots=autoSlots(rows);
-  for(const u of [...save.army].sort((a,b)=>TYPES[b.type].value-TYPES[a.type].value))if(!u.pos){const s=slots.find(q=>!taken.has(q.r*8+q.c));taken.add(s.r*8+s.c);u.pos={r:s.r,c:s.c}}
+  for(const i of order){const t=army[i].type;const s=slots.find(q=>fits(t,q.r,q.c));if(s){take(t,s.r,s.c);res[i]={r:s.r,c:s.c}}}
+  return res;
 }
-function persist(){ensurePositions();localStorage.setItem('chessest-save',JSON.stringify(save));$('#coinTop').textContent=save.coins;$('#lvlTop').textContent=save.level}
+function ensurePositions(){const res=placeArmy(save.army,deployRows());save.army.forEach((u,i)=>u.pos=res[i])}
+function persist(){ensurePositions();save.stats.maxCoins=Math.max(save.stats.maxCoins||0,save.coins);checkAch();localStorage.setItem('chessest-save',JSON.stringify(save));
+  const db=$('#dailyBtn');if(db)db.classList.toggle('ready',dailyState().can);$('#coinTop').textContent=save.coins;$('#lvlTop').textContent=save.level}
 function unusedName(){const used=new Set(save.army.map(u=>u.name));const free=NAMES.filter(n=>!used.has(n));return pick(free.length?free:NAMES)}
 const reward=l=>3+l*2+(hasBuff('bounty')?3:0)+(hasBuff('treasury')?5:0);
 
 /* ================= HELPERS ================= */
 function tok(type,side='w',cls='',shield,lv){return `<div class="tok ${side} ${cls} ${shield?'shield':''} ${TYPES[type].tier>=5?'tv'+TYPES[type].tier:''}">${ICON[type]}${lv?`<span class="lvb">★${lv}</span>`:''}</div>`}
-function tierTag(t){return `<span class="tier t${t}">TIER ${ROMAN[t]}</span>`}
+function tierTag(t){return `<span class="tier t${t}">${t===7?'👑 OWNER TIER':'TIER '+ROMAN[t]}</span>`}
 function diagram(type){
   const T=TYPES[type];const cells={};const used=new Set();
   const add=(k,cl)=>{(cells[k]=cells[k]||new Set()).add(cl);used.add(cl)};
   for(const pt of T.pat){if(pt.mode==='hop')continue;
+    if(pt.mode==='jumpcap'){for(const [dr,dc] of pt.d)add((3+2*dr)*7+3+2*dc,'capo');continue}
     for(const [dr,dc] of pt.d)for(let k=1;k<=Math.min(pt.n,3);k++){
       const r=3+dr*k,c=3+dc*k;if(r<0||r>6||c<0||c>6)break;
       add(r*7+c,pt.leap?'leap':pt.mode==='shoot'?'shoot':pt.mode==='cap'?'capo':pt.ghost?'ghost':'reach')}}
@@ -1040,14 +1168,14 @@ const chestSVG=c=>`<svg viewBox="0 0 64 64"><path d="M8 28 C8 12 56 12 56 28 Z" 
 function rollBox(k){
   const B=BOXES[k];let r=Math.random()*100,tier=6;
   for(const t of Object.keys(B.odds)){r-=B.odds[t];if(r<0){tier=+t;break}}
-  const pool=Object.keys(TYPES).filter(t=>TYPES[t].tier===tier);const type=pick(pool);
+  const pool=Object.keys(TYPES).filter(t=>TYPES[t].tier===tier&&!TYPES[t].token);const type=pick(pool);
   const perks={},keys=Object.keys(PERKS);let n=pick(B.perks);
   for(let tries=0;n>0&&tries<50;tries++){const p=pick(keys);if((perks[p]||0)<PERKS[p].max){perks[p]=(perks[p]||0)+1;n--}}
   return{uid:uid(),type,name:unusedName(),perks};
 }
 function openBox(k){
   const B=BOXES[k];if(save.coins<B.cost||save.army.length>=maxArmy())return;
-  save.coins-=B.cost;const u=rollBox(k);save.army.push(u);persist();renderShop();
+  save.coins-=B.cost;const u=rollBox(k);save.army.push(u);save.stats.boxes++;persist();renderShop();
   openModal(`<div class="reveal" style="--rc:${B.color}"><div class="rarity">${B.name}</div><div class="chest">${chestSVG(B.color)}</div><p class="lead">Opening…</p></div>`,'reveal-box');
   [0,250,500,700,850].forEach((d,i)=>setTimeout(()=>tone(300+i*120,.08,'triangle',.05),d));
   setTimeout(()=>{if(!$('#modal').classList.contains('open'))return;const T=TYPES[u.type];
@@ -1060,17 +1188,17 @@ function openBox(k){
       <div class="btns" style="justify-content:center">${again?`<button class="btn primary" onclick="openBox('${k}')">Open another <span class="cost">◆${B.cost}</span></button>`:''}<button class="btn" onclick="closeModal();goFormation()">Formation</button><button class="btn" onclick="closeModal()">Close</button></div></div>`;
   },1150);
 }
-const SELL={1:2,2:4,3:8,4:15,5:35,6:110};
+const SELL={1:2,2:4,3:8,4:15,5:35,6:110,7:400};
 const sellValue=u=>{let v=SELL[TYPES[u.type].tier];for(const k in u.perks||{})if(PERKS[k])for(let i=1;i<=u.perks[k];i++)v+=Math.floor(PERKS[k].cost*i*.4);return v};
 function sellPiece(id){
   const u=save.army.find(x=>x.uid===id);if(!u||save.army.length<=1)return;const v=sellValue(u);
   if(!confirm(`Sell ${u.name} the ${TYPES[u.type].name}${lvOf(u)?` (★${lvOf(u)})`:''} for ◆${v}?`))return;
-  save.army=save.army.filter(x=>x.uid!==id);save.coins+=v;persist();renderBarracks();SFX.buy();toast(`Sold ${u.name} for ◆${v}`)}
+  save.army=save.army.filter(x=>x.uid!==id);save.coins+=v;save.stats.sold++;persist();renderBarracks();SFX.buy();toast(`Sold ${u.name} for ◆${v}`)}
 function botArmy(level){
   const rng=mulberry(level*7919+13);let budget=1+(level-1)*1.6;const arr=[];
   const maxTier=level<3?1:level<5?2:level<8?3:level<12?4:level<16?5:6;
   while(arr.length<10){
-    const opts=Object.keys(TYPES).filter(t=>TYPES[t].value<=budget+.01&&TYPES[t].tier<=maxTier);
+    const opts=Object.keys(TYPES).filter(t=>TYPES[t].value<=budget+.01&&TYPES[t].tier<=maxTier&&!TYPES[t].token);
     if(!opts.length)break;opts.sort((a,b)=>TYPES[b].value-TYPES[a].value);
     const t=opts[Math.floor(rng()*Math.min(4,opts.length))];arr.push(t);budget-=TYPES[t].value}
   if(!arr.length)arr.push('squire');
@@ -1151,6 +1279,9 @@ function renderMenu(){
   $('#codexCount').textContent=`${Object.keys(TYPES).length} Unique Pieces`;
   $('#menuMine').innerHTML=save.army.map(u=>miniUnit(u,'w')).join('');
   $('#menuBot').innerHTML=botArmy(save.level).map(u=>miniUnit(u,'b')).join('');
+  const ds=dailyState();$('#menuDailyTitle').textContent=ds.can?`Day ${ds.day} reward is ready!`:'Come back tomorrow';
+  $('#menuDailySub').textContent=ds.can?`Claim ◆${DAILY[ds.day-1]}${ds.day===7?' and a free Rare Chest piece':''}. Keep your streak going!`:`Claimed today. Tomorrow: ◆${DAILY[ds.day%7]}.`;
+  const ar=ACH.filter(achReady).length;$('#menuAchTitle').textContent=ar?`${ar} reward${ar>1?'s':''} to claim!`:`${ACH.filter(a=>a.fn()>=a.goal).length}/${ACH.length} Achievements`;
   const bb=botBuffs(save.level);
   $('#menuBattleSub').textContent+=bb.length?` This bot has army buffs: ${bb.map(k=>ABUFFS[k].name).join(', ')}.`:'';
   $('#menuStats').innerHTML=`<b style="color:var(--text)">${save.wins}</b> wins · <b style="color:var(--text)">${save.losses}</b> losses · ${save.army.length}/${maxArmy()} pieces · army buffs: ${save.buffs.length?save.buffs.map(b=>ABUFFS[b].name).join(', '):'none'}`;
@@ -1188,10 +1319,17 @@ function goShop(tab,sel){if(!leaveCheck())return;if(tab)shopTab=tab;if(sel)shopS
 function renderShop(){
   persist();
   $('#shopCoins').textContent=save.coins;$('#shopArmy').textContent=`${save.army.length}/${maxArmy()} pieces`;
-  const tabs={recruit:'Recruit',boxes:'Loot Boxes',perks:'Piece Upgrades',army:'Army Buffs'};
+  const tabs={recruit:'Recruit',boxes:'Loot Boxes',owner:'👑 Owner',perks:'Piece Upgrades',army:'Army Buffs'};
   $('#shopTabs').innerHTML=Object.keys(tabs).map(k=>`<button class="chip ${shopTab===k?'on':''}" onclick="shopTab='${k}';renderShop()">${tabs[k]}</button>`).join('');
   const B=$('#shopBody');
-  if(shopTab==='boxes'){
+  if(shopTab==='owner'){
+    const full=save.army.length>=maxArmy();
+    B.innerHTML=`<p class="desc" style="margin-bottom:14px;color:var(--muted)">The rarest pieces in the game. Each costs <b style="color:var(--gold)">◆${OWNER_COST}</b>, cannot be upgraded, and never drops from loot boxes.</p>
+    <div class="units">${OWNER.map(t=>{const T=TYPES[t],owned=save.army.some(u=>u.type===t),lock=T.unique&&owned;
+      return `<div class="card unit"><div class="unit-top">${tok(t,'w','lg',T.shield)}<div><div class="uname" style="cursor:default">${T.name}</div><div class="utype">${tierTag(7)}${T.shield?` · ${T.shield} unpierceable shields`:''}</div></div></div>
+      <div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
+      <div class="actions">${lock?'<span class="owned">✓ Owned (limit 1)</span>':`<button class="btn sm primary" ${save.coins<OWNER_COST||full?'disabled':''} onclick="buyOwner('${t}')">Buy <span class="cost">◆${OWNER_COST}</span></button>${owned?'<span class="owned" style="margin-left:8px">✓ Owned</span>':''}`}</div></div>`}).join('')}</div>`;
+  }else if(shopTab==='boxes'){
     const full=save.army.length>=maxArmy();
     B.innerHTML=`${full?`<div class="card" style="margin-bottom:14px;color:var(--muted)">Your army is full (${maxArmy()}). Sell a piece in the Barracks to make room.</div>`:''}
     <p class="desc" style="margin-bottom:14px;color:var(--muted)">Each box gives one random piece. Rarer boxes give higher tiers, and the piece may already come with upgrades.</p>
@@ -1202,13 +1340,15 @@ function renderShop(){
   }else if(shopTab==='recruit'){
     const full=save.army.length>=maxArmy();
     B.innerHTML=`${full?`<div class="card" style="margin-bottom:14px;color:var(--muted)">Your army is full (${maxArmy()}). ${hasBuff('legion')?'':hasBuff('grandarmy')?'Buy <b>Endless Legion</b> in Army Buffs to raise the limit to 24.':hasBuff('barracks')?'Buy <b>Grand Army</b> in Army Buffs to raise the limit to 20.':'Buy <b>Expanded Barracks</b> in Army Buffs to raise the limit to 16.'}</div>`:''}
-    <div class="units">${Object.keys(TYPES).filter(t=>TYPES[t].tier===1).map(t=>{const T=TYPES[t],c=recruitCost(t);return `<div class="card unit">
+    <div class="units">${Object.keys(TYPES).filter(t=>TYPES[t].tier===1&&!TYPES[t].token).map(t=>{const T=TYPES[t],c=recruitCost(t);return `<div class="card unit">
       <div class="unit-top">${tok(t,'w','lg',T.shield)}<div><div class="uname" style="cursor:default">${T.name}</div><div class="utype">Recruit${tierTag(1)}</div></div></div>
       <div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
       <div class="actions"><button class="btn sm primary" ${save.coins<c||full?'disabled':''} onclick="recruit('${t}')">Recruit <span class="cost">◆${c}</span></button></div></div>`}).join('')}</div>`;
   }else if(shopTab==='perks'){
     if(!save.army.find(u=>u.uid===shopSel))shopSel=save.army[0].uid;
     const u=save.army.find(x=>x.uid===shopSel);
+    if(TYPES[u.type].noUp){B.innerHTML=`<div class="strip" style="margin-bottom:18px">${save.army.map(x=>`<div class="mini-unit click ${x.uid===shopSel?'on':''}" onclick="shopSel='${x.uid}';renderShop()">${tok(x.type,'w','',shieldOf(x),lvOf(x))}<div><div class="n">${esc(x.name)}</div><div class="t">${TYPES[x.type].name} · ★${lvOf(x)}</div></div></div>`).join('')}</div>
+      <div class="card"><div class="unit-top">${tok(u.type,'w','lg',shieldOf(u))}<div><div class="uname" style="cursor:default">${esc(u.name)}</div><div class="utype">${TYPES[u.type].name}${tierTag(7)}</div></div></div><p class="desc">Owner Tier pieces are already perfect and cannot be upgraded. Pick another piece above.</p></div>`;return}
     B.innerHTML=`<div class="strip" style="margin-bottom:18px">${save.army.map(x=>`<div class="mini-unit click ${x.uid===shopSel?'on':''}" onclick="shopSel='${x.uid}';renderShop()">${tok(x.type,'w','',shieldOf(x),lvOf(x))}<div><div class="n">${esc(x.name)}</div><div class="t">${TYPES[x.type].name} · ★${lvOf(x)}</div></div></div>`).join('')}</div>
     <div class="card"><div class="unit-top">${tok(u.type,'w','lg',shieldOf(u),lvOf(u))}<div><div class="uname" style="cursor:default">${esc(u.name)}</div><div class="utype">${TYPES[u.type].name} · Upgrade level ★${lvOf(u)}</div></div></div>
     <div class="perkgrid">${Object.keys(PERKS).map(k=>{const P=PERKS[k],own=u.perks[k]||0,c=perkCost(k,own),max=own>=P.max;
@@ -1220,7 +1360,11 @@ function renderShop(){
   }
 }
 function recruit(t){const c=recruitCost(t);if(save.coins<c||save.army.length>=maxArmy())return;save.coins-=c;const u={uid:uid(),type:t,name:unusedName(),perks:{}};save.army.push(u);persist();renderShop();SFX.buy();toast(`${u.name} the ${TYPES[t].name} joins your army!`)}
-function buyPerk(id,k){const u=save.army.find(x=>x.uid===id);const own=u.perks[k]||0;const c=perkCost(k,own);if(own>=PERKS[k].max||save.coins<c)return;save.coins-=c;u.perks[k]=own+1;persist();renderShop();SFX.buy();toast(`${u.name} gained ${PERKS[k].name}! (★${lvOf(u)})`)}
+function buyPerk(id,k){const u=save.army.find(x=>x.uid===id);const own=u.perks[k]||0;const c=perkCost(k,own);if(own>=PERKS[k].max||save.coins<c||TYPES[u.type].noUp)return;save.coins-=c;u.perks[k]=own+1;save.stats.perks++;persist();renderShop();SFX.buy();toast(`${u.name} gained ${PERKS[k].name}! (★${lvOf(u)})`)}
+function buyOwner(t){
+  const T=TYPES[t];if(save.coins<OWNER_COST||save.army.length>=maxArmy()||(T.unique&&save.army.some(u=>u.type===t)))return;
+  save.coins-=OWNER_COST;const u={uid:uid(),type:t,name:unusedName(),perks:{}};save.army.push(u);persist();renderShop();SFX.reborn();
+  toast(u.pos?`👑 ${u.name} the ${T.name} joins your army!`:`👑 ${T.name} bought, but there's no 2×2 room in your Formation yet. Make space for it there.`)}
 function buyBuff(k){const A=ABUFFS[k];if(hasBuff(k)||save.coins<A.cost||(A.req||[]).some(r=>!hasBuff(r)))return;save.coins-=A.cost;save.buffs.push(k);persist();renderShop();SFX.buy();toast(`Army buff unlocked: ${A.name}`)}
 
 /* ---- Formation ---- */
@@ -1233,18 +1377,26 @@ function renderFormation(){
   $('.enemy-zone').style.height=((8-rows.length)/8*100)+'%';
   let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    const u=save.army.find(x=>x.pos.r===r&&x.pos.c===c);const ok=rows.includes(r);
-    h+=`<div class="sq ${(r+c)%2?'dark':'light'} ${ok?'deploy':'locked'} ${ok&&r===front&&hasBuff('vanguard')?'front':''} ${u&&u.uid===fSel?'selsq':''}" onclick="fClick(${r},${c})" ondragover="fOver(event,${ok})" ondragleave="this.classList.remove('dropok')" ondrop="fDrop(event,${r},${c})">${u?`<div class="ftok" draggable="true" ondragstart="fDrag(event,'${u.uid}')">${tok(u.type,'w','',shieldOf(u),lvOf(u))}<div class="plabel">${TYPES[u.type].name}</div></div>`:''}</div>`;
+    const u=save.army.find(x=>x.pos&&x.pos.r===r&&x.pos.c===c);const ok=rows.includes(r);const cv=!u&&save.army.find(x=>covers0(x,r,c));
+    h+=`<div class="sq ${(r+c)%2?'dark':'light'} ${ok?'deploy':'locked'} ${ok&&r===front&&hasBuff('vanguard')?'front':''} ${(u&&u.uid===fSel)||(cv&&cv.uid===fSel)?'selsq':''}" onclick="fClick(${r},${c})" ondragover="fOver(event,${ok})" ondragleave="this.classList.remove('dropok')" ondrop="fDrop(event,${r},${c})">${u?`<div class="ftok${isBig(u.type)?' fbig':''}" draggable="true" ondragstart="fDrag(event,'${u.uid}')">${tok(u.type,'w','',shieldOf(u),lvOf(u))}<div class="plabel">${TYPES[u.type].name}</div></div>`:''}</div>`;
   }
   $('#fboard').innerHTML=h;
   const s=save.army.find(x=>x.uid===fSel);
   $('#fInfo').innerHTML=s?`<div class="unit-top">${tok(s.type,'w','lg',shieldOf(s),lvOf(s))}<div><div class="uname" style="cursor:default">${esc(s.name)}</div><div class="utype">${TYPES[s.type].name}${tierTag(TYPES[s.type].tier)}</div></div></div><div class="body-row">${diagram(s.type)}${pieceDesc(s.type)}</div>${perkTags(s.perks)}<p class="desc" style="margin-top:10px;color:var(--gold2)">Now click a lit square to move it there.</p>`
-    :`<div class="info-empty">Click or drag a piece to rearrange it. Lit squares are your deployment zone${rows.length>2?' (3 rows thanks to Deep Deployment)':''}.</div>`;
+    :(save.army.some(x=>!x.pos)?`<p class="desc" style="color:#ff9a7a;margin-bottom:10px">${save.army.filter(x=>!x.pos).length} piece(s) have no room on your rows and will sit out battles.</p>`:'')+`<div class="info-empty">Click or drag a piece to rearrange it. Lit squares are your deployment zone${rows.length>2?' (3 rows thanks to Deep Deployment)':''}.</div>`;
 }
 function fClick(r,c){
-  const rows=deployRows();const u=save.army.find(x=>x.pos.r===r&&x.pos.c===c);
+  const rows=deployRows();const u=save.army.find(x=>covers0(x,r,c));
   if(fSel){const s=save.army.find(x=>x.uid===fSel);
-    if(s&&rows.includes(r)&&u!==s){if(u){const t=s.pos;s.pos=u.pos;u.pos=t}else s.pos={r,c};fSel=null;persist();renderFormation();SFX.move();return}}
+    if(s&&rows.includes(r)&&isBig(s.type)){
+      const ar=rows.includes(r+1)?r:r-1,ac=Math.min(c,6);
+      if(!(s.pos&&s.pos.r===ar&&s.pos.c===ac)){
+        const ok=cellsOf(s.type,ar,ac).every(([y,x])=>rows.includes(y)&&!save.army.some(o=>o!==s&&covers0(o,y,x)));
+        if(!ok){if(u&&u!==s){fSel=u.uid;renderFormation();return}toast('Not enough room: the Titan Golem needs 2×2 empty squares');return}
+        s.pos={r:ar,c:ac};fSel=null;persist();renderFormation();SFX.move();return}
+    }else if(s&&rows.includes(r)&&u!==s){
+      if(u&&isBig(u.type)){toast('Move the Titan Golem itself to rearrange around it');return}
+      if(u){const t=s.pos;s.pos=u.pos;u.pos=t}else s.pos={r,c};fSel=null;persist();renderFormation();SFX.move();return}}
   fSel=u&&fSel!==u.uid?u.uid:null;renderFormation();
 }
 function fDrag(e,id){e.dataTransfer.setData('text/plain',id);fSel=id}
@@ -1256,13 +1408,13 @@ function autoArrange(){save.army.forEach(u=>u.pos=null);fSel=null;persist();rend
 let codexTier=0;
 function goCodex(){if(!leaveCheck())return;renderCodex();show('codex')}
 function renderCodex(){
-  const tabs=[[0,'All'],[1,'Tier I'],[2,'Tier II'],[3,'Tier III'],[4,'Tier IV'],[5,'Tier V'],[6,'Tier VI'],[9,'Rules']];
+  const tabs=[[0,'All'],[1,'Tier I'],[2,'Tier II'],[3,'Tier III'],[4,'Tier IV'],[5,'Tier V'],[6,'Tier VI'],[7,'👑 Owner'],[9,'Rules']];
   $('#codexTabs').innerHTML=tabs.map(([k,l])=>`<button class="chip ${codexTier===k?'on':''}" onclick="codexTier=${k};renderCodex()">${l}</button>`).join('');
   if(codexTier===9){$('#codexList').innerHTML=rulesHTML();return}
   $('#codexList').innerHTML=Object.keys(TYPES).filter(t=>!codexTier||TYPES[t].tier===codexTier).map(t=>{const T=TYPES[t];return `<div class="card unit">
     <div class="unit-top">${tok(t,'w','lg',T.shield)}<div><div class="uname" style="cursor:default">${T.name}</div><div class="utype">Value ${T.value}${tierTag(T.tier)}${T.shield?` · ${T.shield} shield${T.shield>1?'s':''}`:''}</div></div></div>
     <div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
-    <div class="desc" style="margin-top:10px;color:var(--muted)">${T.tier===1?`Recruit in the shop for ◆${recruitCost(t)}. `:''}${T.up.length?'Promotes to: '+T.up.map(x=>`<b>${TYPES[x].name}</b>`).join(', ')+'.':'Final form.'}</div></div>`}).join('');
+    <div class="desc" style="margin-top:10px;color:var(--muted)">${T.token?'Only appears when summoned in battle. ':T.tier===7?`Buy in the Shop's Owner tab for ◆${OWNER_COST}. `:T.tier===1?`Recruit in the shop for ◆${recruitCost(t)}. `:''}${T.up.length?'Promotes to: '+T.up.map(x=>`<b>${TYPES[x].name}</b>`).join(', ')+'.':'Final form.'}</div></div>`}).join('');
 }
 function rulesHTML(){const R=(t,d)=>`<p><b>${t}:</b> ${d}</p>`;return `<div class="card unit" style="grid-column:1/-1"><div class="uname" style="cursor:default;margin-bottom:10px">Rules & keywords</div><div class="desc">
   ${R('Goal','Capture every enemy piece. If you lose all of yours, you lose. A side with no legal move on its turn also loses.')}
@@ -1283,14 +1435,31 @@ function rulesHTML(){const R=(t,d)=>`<p><b>${t}:</b> ${d}</p>`;return `<div clas
   ${R('Regenerate','Every 3rd move the piece makes, it regains a shield if it has none.')}
   ${R('Ward','Can never be frozen.')}
   ${R('Upgrade level ★','The number of shop upgrades bought for that piece.')}
+  ${R('Owner Tier','The rarest pieces (◆1000 each). They cannot be upgraded or found in loot boxes.')}
+  ${R('2×2 pieces','The Titan Golem fills 4 squares. It can be hit on any of them, and it crushes everything under the 4 squares it lands on.')}
+  ${R('Invisible','After a Ninja teleports, the opponent cannot see, attack or hit it until its owner\'s next turn.')}
+  ${R('Summoned pieces','Slimelings and Saplings appear during battle and disappear afterwards.')}
   </div></div>`}
 
 /* ================= ENGINE ================= */
 const opp=s=>s==='w'?'b':'w';
-const cheb=(a,b)=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c));
+// distance in king moves; understands 2x2 pieces (anchor = top-left square)
+const cheb=(a,b)=>{const ea=a.big?1:0,eb=b.big?1:0;return Math.max(Math.max(0,a.r-(b.r+eb),b.r-(a.r+ea)),Math.max(0,a.c-(b.c+eb),b.c-(a.c+ea)))};
+const covers=(p,r,c)=>p.big?(r>=p.r&&r<=p.r+1&&c>=p.c&&c<=p.c+1):(p.r===r&&p.c===c);
 const has=(p,k)=>!!(TYPES[p.type][k]||(p.x&&p.x[k]));
-function at(s,r,c){return s.pieces.find(p=>p.r===r&&p.c===c)}
-function grid(s){const g=new Array(64).fill(null);for(const p of s.pieces)g[p.r*8+p.c]=p;return g}
+function at(s,r,c){return s.pieces.find(p=>covers(p,r,c))}
+function grid(s){const g=new Array(64).fill(null);for(const p of s.pieces){g[p.r*8+p.c]=p;if(p.big){g[p.r*8+p.c+1]=p;g[(p.r+1)*8+p.c]=p;g[(p.r+1)*8+p.c+1]=p}}return g}
+function spawn(s,src,type,r,c){const T=TYPES[type];const q={id:src.side+'s'+(s.nid=(s.nid||0)+1),type,name:T.name,side:src.side,r,c,hr:src.hr,hc:src.hc,shield:T.shield||0,x:{},lv:0};s.pieces.push(q);return q}
+function bigMoves(s,p,g){
+  const out=[];const fp=(r,c)=>[r*8+c,r*8+c+1,(r+1)*8+c,(r+1)*8+c+1];
+  const look=(r,c)=>{if(r<0||r>6||c<0||c>6)return null;let cap=0,val=0;
+    for(const k of fp(r,c)){const q=g[k];if(q&&q!==p){if(q.side===p.side||q.inv)return null;cap=1;val+=TYPES[q.type].value}}return{cap,val}};
+  const add=(r,c,o)=>{const m={id:p.id,r,c};if(o.cap){m.cap=true;m.val=o.val}out.push(m)};
+  for(const [dr,dc] of TWO_O){const o=look(p.r+dr,p.c+dc);if(o)add(p.r+dr,p.c+dc,o)}
+  for(const [dr,dc] of DIAG){const o=look(p.r+dr,p.c+dc);if(!o)continue;add(p.r+dr,p.c+dc,o);
+    if(!o.cap){const o2=look(p.r+2*dr,p.c+2*dc);if(o2)add(p.r+2*dr,p.c+2*dc,o2)}}
+  return out;
+}
 const patCache=new Map();
 function basePats(p){
   const T=TYPES[p.type],x=p.x||{},rg=x.range||0,st=!!x.step;
@@ -1313,24 +1482,32 @@ function patsOf(p,g){
 }
 function movesFor(s,p,g=grid(s)){
   if(p.frozen)return [];
+  if(p.big)return bigMoves(s,p,g);
   const out=[],seen=new Set();
   const push=m=>{const k=(m.r*8+m.c)+(m.shoot?'s':'')+(m.kind||'');if(!seen.has(k)){seen.add(k);out.push(m)}};
+  // Ninja: teleport next to any visible enemy (listed first so a click on the square prefers the teleport)
+  if(has(p,'ninja'))for(const e of s.pieces)if(e.side!==p.side&&!e.inv){const ex=e.big?1:0;
+    for(let r=e.r-1;r<=e.r+1+ex;r++)for(let c=e.c-1;c<=e.c+1+ex;c++){if(r<0||r>7||c<0||c>7||g[r*8+c])continue;push({id:p.id,r,c,kind:'tp'})}}
   for(const pt of patsOf(p,g)){
     const mode=pt.mode||'both';
     for(const [dr,dc] of pt.d){
+      if(mode==='jumpcap'){const r1=p.r+dr,c1=p.c+dc,r2=r1+dr,c2=c1+dc;if(r2<0||r2>7||c2<0||c2>7)continue;
+        const q=g[r1*8+c1];if(q&&q.side!==p.side&&!q.inv&&!g[r2*8+c2])push({id:p.id,r:r2,c:c2,cap:true,val:TYPES[q.type].value,kind:'jc'});continue}
+      if(mode==='pull'){for(let k=1;k<=pt.n;k++){const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;const q=g[r*8+c];if(!q)continue;
+          if(k>=2&&q.side!==p.side&&!q.inv&&!q.big)push({id:p.id,r,c,cap:true,val:.6,kind:'pull'});break}continue}
       if(mode==='hop'){let screen=false;
         for(let k=1;k<8;k++){const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
           const q=g[r*8+c];if(!q)continue;if(!screen){screen=true;continue}
-          if(q.side!==p.side){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(pt.stay)m.shoot=true;push(m)}break}
+          if(q.side!==p.side&&!q.inv){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(pt.stay)m.shoot=true;push(m)}break}
         continue}
       const path=[];
       for(let k=1;k<=pt.n;k++){
         const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
         const q=g[r*8+c];
         if(q){
-          if(q.side!==p.side&&mode!=='move'){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(mode==='shoot')m.shoot=true;if(path.length)m.path=path.slice();push(m)}
+          if(q.side!==p.side&&mode!=='move'&&!q.inv){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(mode==='shoot')m.shoot=true;if(path.length)m.path=path.slice();push(m)}
           if(pt.ghost)continue;
-          if(pt.trample&&q.side!==p.side){path.push([r,c]);continue}
+          if(pt.trample&&q.side!==p.side&&!q.inv){path.push([r,c]);continue}
           break}
         if(mode==='shoot'||mode==='cap')continue;
         const m={id:p.id,r,c};if(path.length)m.path=path.slice();push(m)}
@@ -1339,7 +1516,7 @@ function movesFor(s,p,g=grid(s)){
   if(has(p,'blink'))for(const f of s.pieces)if(f.side===p.side&&f!==p)for(const [dr,dc] of ALL8){
     const r=f.r+dr,c=f.c+dc;if(r<0||r>7||c<0||c>7||g[r*8+c])continue;push({id:p.id,r,c})}
   const sw=TYPES[p.type].swap||(p.x&&p.x.swap2?TRICK:null),rally=p.x&&p.x.rally;
-  if(sw||rally)for(const f of s.pieces){if(f===p)continue;const d=cheb(f,p),ally=f.side===p.side;
+  if(sw||rally)for(const f of s.pieces){if(f===p||f.big||(f.inv&&f.side!==p.side))continue;const d=cheb(f,p),ally=f.side===p.side;
     if((sw&&d<=sw.r&&d>=(sw.min||1)&&(sw.who==='any'||(sw.who==='ally')===ally))||(rally&&ally&&d===1))push({id:p.id,r:f.r,c:f.c,kind:'swap',with:f.id})}
   return out;
 }
@@ -1349,18 +1526,20 @@ function allMoves(s,side){
   if(!out.length&&frozen)out.push({pass:true});
   return out;
 }
-function clone(s){return{pieces:s.pieces.map(p=>({...p})),turn:s.turn,since:s.since}}
+function clone(s){return{pieces:s.pieces.map(p=>({...p})),turn:s.turn,since:s.since,nid:s.nid||0}}
 function homeSpot(s,t){const cand=[];for(let c=0;c<8;c++)cand.push({r:t.hr,c});cand.sort((a,b)=>Math.abs(a.c-t.hc)-Math.abs(b.c-t.hc));return cand.find(q=>!at(s,q.r,q.c))}
 function hit(s,t,pierce){
-  if(t.shield>0&&!pierce){t.shield--;return 'shield'}
-  if(has(t,'rebirth')&&!t.reborn){const sp=homeSpot(s,t);if(sp){t.reborn=true;t.r=sp.r;t.c=sp.c;t.frozen=false;return 'reborn'}}
-  s.pieces=s.pieces.filter(x=>x!==t);return 'capture';
+  if(t.shield>0&&(!pierce||has(t,'hardshield'))){t.shield--;return 'shield'}
+  if(has(t,'rebirth')&&!t.reborn&&!t.big){const sp=homeSpot(s,t);if(sp){t.reborn=true;t.r=sp.r;t.c=sp.c;t.frozen=false;return 'reborn'}}
+  s.pieces=s.pieces.filter(x=>x!==t);
+  if(TYPES[t.type].split){const g=grid(s);let n=2;for(const [dr,dc] of ALL8){if(!n)break;const r=t.r+dr,c=t.c+dc;if(r<0||r>7||c<0||c>7||g[r*8+c])continue;g[r*8+c]=spawn(s,t,'slimeling',r,c);n--}}
+  return 'capture';
 }
-function endTurn(s,side){for(const q of s.pieces)if(q.side===side){if(q.frozen){q.frozen=false;q.immune=true}else q.immune=false}}
+function endTurn(s,side){for(const q of s.pieces)if(q.side===side){if(q.frozen){q.frozen=false;q.immune=true}else q.immune=false}else if(q.inv)q.inv=false}
 function applyMove(s,m){
   const side=s.turn,ev=[];
   if(m.pass){endTurn(s,side);s.since++;s.turn=opp(side);return{ev,pass:true}}
-  const p=s.pieces.find(x=>x.id===m.id),T=TYPES[p.type];
+  const p=s.pieces.find(x=>x.id===m.id),T=TYPES[p.type],fr=p.r,fc=p.c;
   const alive=q=>s.pieces.includes(q);
   const plain=t=>{if(!alive(t))return;const r=t.r,c=t.c;ev.push({k:hit(s,t,false),t,r,c})};
   const strike=t=>{
@@ -1373,23 +1552,44 @@ function applyMove(s,m){
     return k;
   };
   if(m.kind==='swap'){const f=s.pieces.find(x=>x.id===m.with);const r=p.r,c=p.c;p.r=f.r;p.c=f.c;f.r=r;f.c=c;ev.push({k:'swap',t:f})}
+  else if(m.kind==='pull'){const t=at(s,m.r,m.c);if(t&&t.side!==side){t.r=p.r+Math.sign(m.r-p.r);t.c=p.c+Math.sign(m.c-p.c);ev.push({k:'hook',t,r:t.r,c:t.c})}}
+  else if(m.kind==='jc'){const t=at(s,(p.r+m.r)/2,(p.c+m.c)/2);if(t&&t.side!==side)strike(t);if(alive(p)&&!at(s,m.r,m.c)){p.r=m.r;p.c=m.c}}
+  else if(p.big){
+    const hits=new Set();for(const [r,c] of [[m.r,m.c],[m.r+1,m.c],[m.r,m.c+1],[m.r+1,m.c+1]]){const t=at(s,r,c);if(t&&t!==p&&t.side!==side)hits.add(t)}
+    for(const t of hits)strike(t);
+    if(alive(p)&&[[m.r,m.c],[m.r+1,m.c],[m.r,m.c+1],[m.r+1,m.c+1]].every(([r,c])=>{const q=at(s,r,c);return !q||q===p})){p.r=m.r;p.c=m.c}
+  }
   else{
-    if(m.path)for(const [r,c] of m.path){const t=at(s,r,c);if(t&&t.side!==side)strike(t)}
+    const done=new Set();
+    if(m.path)for(const [r,c] of m.path){const t=at(s,r,c);if(t&&t.side!==side&&!done.has(t)){done.add(t);strike(t)}}
     const t=at(s,m.r,m.c);
-    if(t&&t.side!==side){
-      const k=strike(t);
-      if(has(p,'splash')||T.explode)for(const q of s.pieces.slice())if(q!==t&&q.side!==side&&cheb(q,m)<=1)strike(q);
+    if(t&&t.side!==side&&m.shoot&&has(t,'reflect')){ev.push({k:'reflect',t,r:t.r,c:t.c});plain(p)}
+    else if(t&&t.side!==side&&has(p,'charm')&&TYPES[t.type].tier<=2&&!t.big){t.side=side;t.frozen=false;t.inv=false;ev.push({k:'charm',t,r:t.r,c:t.c})}
+    else if(t&&t.side!==side){
+      const k=done.has(t)?'shield':strike(t);
+      if(has(p,'splash')||T.explode)for(const q of s.pieces.slice())if(q!==t&&q.side!==side&&!q.inv&&cheb(q,m)<=1)strike(q);
       if(T.explode){if(alive(p)){ev.push({k:'boom',t:p,r:p.r,c:p.c});s.pieces=s.pieces.filter(x=>x!==p)}}
       else if(!m.shoot&&k!=='shield'&&alive(p)&&!at(s,m.r,m.c)){p.r=m.r;p.c=m.c}
+      const N=TYPES[t.type];
+      if(k==='capture'&&!m.shoot&&has(p,'transform')&&alive(p)&&N.tier<7&&!N.token&&!N.big&&t.type!==p.type){p.type=t.type;ev.push({k:'shift',t:p,r:p.r,c:p.c})}
     }else if(!t&&alive(p)){p.r=m.r;p.c=m.c}
+    if(m.kind==='tp'&&alive(p)){p.inv=true;ev.push({k:'vanish',t:p,r:p.r,c:p.c})}
   }
+  const moved=alive(p)&&(p.r!==fr||p.c!==fc)&&m.kind!=='swap';
+  if(moved&&has(p,'clone')&&!at(s,fr,fc)){const q=spawn(s,p,p.type,fr,fc);q.shield=p.shield;q.x=p.x;ev.push({k:'clone',t:q,r:fr,c:fc})}
+  if(moved&&has(p,'spawn')){p.sp=(p.sp||0)+1;if(p.sp>=2&&!at(s,fr,fc)){p.sp=0;const q=spawn(s,p,'sapling',fr,fc);ev.push({k:'sprout',t:q,r:fr,c:fc})}}
   endTurn(s,side);
   if(alive(p)){
-    if(has(p,'freeze')){let n=0;for(const q of s.pieces)if(q.side!==side&&cheb(q,p)<=1&&!q.immune&&!q.frozen&&!has(q,'ward')){q.frozen=true;n++}if(n)ev.push({k:'freeze',n,r:p.r,c:p.c})}
+    if(has(p,'push')&&!p.big){let n=0;for(const q of s.pieces.slice())if(q.side!==side&&!q.big&&!q.inv&&cheb(q,p)===1){const r=q.r+(q.r-p.r),c=q.c+(q.c-p.c);if(r>=0&&r<8&&c>=0&&c<8&&!at(s,r,c)){q.r=r;q.c=c;n++}}if(n)ev.push({k:'push',n,r:p.r,c:p.c})}
+    const mg=TYPES[p.type].magnet;
+    if(mg&&!p.big){let n=0;for(const [dr,dc] of ALL8)for(let k=1;k<=mg;k++){const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;const q=at(s,r,c);if(!q)continue;
+        if(k>=2&&q.side!==side&&!q.big&&!q.inv){q.r-=dr;q.c-=dc;n++}break}if(n)ev.push({k:'magnet',n,r:p.r,c:p.c})}
+    if(has(p,'shatter')){let n=0;for(const q of s.pieces)if(q.side!==side&&!q.inv&&q.shield>0&&!has(q,'hardshield')&&cheb(q,p)<=2){q.shield--;n++}if(n)ev.push({k:'shatter',n,r:p.r,c:p.c})}
+    if(has(p,'freeze')){let n=0;for(const q of s.pieces)if(q.side!==side&&!q.inv&&cheb(q,p)<=1&&!q.immune&&!q.frozen&&!has(q,'ward')){q.frozen=true;n++}if(n)ev.push({k:'freeze',n,r:p.r,c:p.c})}
     if(has(p,'mend')){let n=0;for(const q of s.pieces)if(q.side===side&&q!==p&&cheb(q,p)<=1&&!(q.shield>0)){q.shield=1;n++}if(n)ev.push({k:'mend',n,r:p.r,c:p.c})}
     if(has(p,'regen')){p.rg=(p.rg||0)+1;if(p.rg>=3){p.rg=0;if(!(p.shield>0)){p.shield=1;ev.push({k:'regen',t:p,r:p.r,c:p.c})}}}
   }
-  s.since=ev.some(e=>e.k==='capture'||e.k==='shield'||e.k==='reborn'||e.k==='boom')?0:s.since+1;
+  s.since=ev.some(e=>e.k==='capture'||e.k==='shield'||e.k==='reborn'||e.k==='boom'||e.k==='charm'||e.k==='shatter')?0:s.since+1;
   s.turn=opp(side);
   return{ev,p};
 }
@@ -1406,10 +1606,8 @@ function buildState(W,B){
   [[W,'w'],[B,'b']].forEach(([S,side])=>{
     const buffs=S.buffs||[],bs=new Set(buffs),rows=deployRows(buffs),front=rows[rows.length-1];
     const army=(S.army||[]).slice(0,sizeLimit(buffs));
-    const taken=new Set(),place=army.map(u=>{const ps=u.pos;
-      if(ps&&rows.includes(ps.r)&&ps.c>=0&&ps.c<8&&!taken.has(ps.r*8+ps.c)){taken.add(ps.r*8+ps.c);return[u,ps.r,ps.c]}return[u,null,null]});
-    const slots=autoSlots(rows);
-    place.filter(x=>x[1]===null).sort((a,b)=>TYPES[b[0].type].value-TYPES[a[0].type].value).forEach(x=>{const sl=slots.find(q=>!taken.has(q.r*8+q.c));taken.add(sl.r*8+sl.c);x[1]=sl.r;x[2]=sl.c});
+    const spots=placeArmy(army,rows);
+    const place=army.map((u,i)=>spots[i]?[u,spots[i].r,spots[i].c]:null).filter(Boolean);
     const mine=[];
     place.forEach(([u,r,c],i)=>{
       const T=TYPES[u.type],pk=u.perks||{},x={};
@@ -1438,16 +1636,16 @@ function buildState(W,B){
       if(bs.has('rations')&&T.tier===1)sh++;
       if(bs.has('veterans')&&T.tier===2)sh++;
       if(bs.has('elite')&&T.tier>=3)sh++;
-      const R=side==='w'?r:7-r,C=side==='w'?c:7-c;
+      const R=side==='w'?r:(T.big?6-r:7-r),C=side==='w'?c:(T.big?6-c:7-c);
       const lv=Object.values(pk).reduce((a,b)=>a+b,0);
-      const piece={id:side+i,type:u.type,name:String(u.name).slice(0,16),side,r:R,c:C,hr:R,hc:C,shield:sh,x,lv};
+      const piece={id:side+i,type:u.type,name:String(u.name).slice(0,16),side,r:R,c:C,hr:R,hc:C,shield:sh,x,lv};if(T.big)piece.big=true;
       pieces.push(piece);mine.push(piece);
     });
     mine.sort((a,b)=>TYPES[b.type].value-TYPES[a.type].value);
     if(bs.has('phoenixbanner')&&mine[0])mine[0].x.rebirth=true;
     if(bs.has('twinbanner')&&bs.has('phoenixbanner')&&mine[1])mine[1].x.rebirth=true;
   });
-  return{pieces,turn:'w',since:0};
+  return{pieces,turn:'w',since:0,nid:0};
 }
 
 /* ---- bot AI ---- */
@@ -1512,6 +1710,112 @@ function startBot(){
   addLog(`Battle vs ${botName(lvl)} begins. You move first.`,'');
   const bb=botBuffs(lvl);if(bb.length)addLog(`⚑ ${botName(lvl)} fights with army buffs: <b>${bb.map(k=>ABUFFS[k].name).join(', ')}</b>.`,'s');renderLog();
 }
+/* ---- Balanced Battle: the bot brings twice of everything ---- */
+const SIZE_BUFFS=['deep','barracks','grandarmy','legion'];
+function balancedSpec(){
+  const army=[],keys=Object.keys(PERKS);
+  for(const u of save.army)for(let i=0;i<2;i++){
+    const T=TYPES[u.type],perks={};
+    if(!T.noUp){let want=lvOf(u)*2;
+      for(const k in u.perks){if(!PERKS[k])continue;const v=Math.min(PERKS[k].max,u.perks[k]*2);perks[k]=v;want-=v}
+      for(let t=0;want>0&&t<80;t++){const k=pick(keys);if((perks[k]||0)<PERKS[k].max){perks[k]=(perks[k]||0)+1;want--}}}
+    army.push({type:u.type,name:pick(BOTNAMES)+(i?' II':''),perks,pos:null})}
+  const extra=BOT_BUFFS.filter(k=>!save.buffs.includes(k)&&k!=='twinbanner');
+  const buffs=[...save.buffs];let n=Math.max(1,save.buffs.filter(k=>!SIZE_BUFFS.includes(k)).length);
+  while(n>0&&extra.length){buffs.push(extra.splice(Math.floor(Math.random()*extra.length),1)[0]);n--}
+  SIZE_BUFFS.forEach(k=>{if(!buffs.includes(k))buffs.push(k)});
+  return{army,buffs};
+}
+function openBalanced(){
+  openModal(`<h2>⚖ Balanced Battle</h2><p class="lead">The <b>Mirror Champion</b> copies your army <b>twice</b>, with <b>double the upgrades</b> on every piece, all your army buffs <b>plus extra ones</b>, and it plays at full strength.</p>
+  <div class="card" style="margin:14px 0"><p class="desc">🏆 <b>Win:</b> your coins are <b style="color:var(--gold)">doubled</b> (you have ◆${save.coins}, so you would get +◆${Math.max(10,save.coins)}).</p><p class="desc" style="margin-top:6px">💀 <b>Lose:</b> nothing is lost.</p></div>
+  <div class="btns"><button class="btn" onclick="closeModal()">Not yet</button><button class="btn primary" onclick="startBalanced()">Fight!</button></div>`);
+}
+function startBalanced(){
+  if(G&&!G.over&&!leaveCheck())return;
+  if(G&&G.mode==='pvp')cleanupNet();
+  persist();const B=balancedSpec(),lvl=Math.max(save.level+3,10);
+  G={mode:'bot',balanced:true,state:buildState(mySpec(),B),my:'w',sel:null,inspect:null,last:null,log:[],over:false,busy:false,
+     names:{w:save.name||'You',b:'Mirror Champion'},subs:{w:'You',b:'Balanced Battle · 2× army'},level:lvl,caps:{w:[],b:[]}};
+  closeModal();initBoard();show('game');render();
+  const shown=B.buffs.filter(k=>!SIZE_BUFFS.includes(k)||save.buffs.includes(k));
+  addLog(`⚖ Balanced Battle! The Mirror Champion brings ${G.state.pieces.filter(p=>p.side==='b').length} pieces${shown.length?` and these buffs: <b>${shown.map(k=>ABUFFS[k].name).join(', ')}</b>`:''}. Win to double your coins!`,'');renderLog();
+}
+
+/* ---- Daily rewards ---- */
+const DAILY=[10,15,20,25,35,50,80];
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function dailyState(){const d=save.daily||{last:'',streak:0},today=dayKey(),yest=dayKey(new Date(Date.now()-864e5));
+  if(d.last===today)return{can:false,day:((d.streak-1)%7)+1,streak:d.streak};
+  const streak=d.last===yest?d.streak+1:1;return{can:true,day:((streak-1)%7)+1,streak}}
+function openDaily(msg){
+  const st=dailyState();
+  const tiles=DAILY.map((v,i)=>{const n=i+1,done=n<st.day||(n===st.day&&!st.can),today=n===st.day&&st.can;
+    return `<div class="day ${done?'done':''} ${today?'today':''}">Day ${n}<span class="dg">${done?'✅':n===7?'👑':'🎁'}</span><b>◆${v}</b>${n===7?'<span style="font-size:10px">+ Rare Chest</span>':''}</div>`}).join('');
+  openModal(`<h2>🎁 Daily Reward</h2><p class="lead">${msg||(st.can?`Day ${st.day} of your streak is ready to claim!`:`You already claimed today's reward. Come back tomorrow for Day ${st.day%7+1}.`)} Missing a day resets your streak.</p>
+    <div class="daygrid">${tiles}</div><p class="desc" style="color:var(--muted)">Current streak: <b style="color:var(--text)">${st.can?st.streak-1:st.streak}</b> day(s) · Best: ${save.stats.bestStreak||0}</p>
+    <div class="btns">${st.can?`<button class="btn primary" onclick="claimDaily()">Claim ◆${DAILY[st.day-1]}${st.day===7?' + Rare Chest':''}</button>`:''}<button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+function claimDaily(){
+  const st=dailyState();if(!st.can)return;
+  save.daily={last:dayKey(),streak:st.streak};save.stats.bestStreak=Math.max(save.stats.bestStreak||0,st.streak);
+  const v=DAILY[st.day-1];save.coins+=v;let extra='';
+  if(st.day===7){if(save.army.length<maxArmy()){const u=rollBox('rare');save.army.push(u);extra=` Your Rare Chest held <b>${esc(u.name)} the ${TYPES[u.type].name}</b>!`}else{save.coins+=25;extra=' Your army was full, so the Rare Chest became +◆25.'}}
+  persist();SFX.win();if($('#menu').classList.contains('active'))renderMenu();
+  openDaily(`Claimed <b style="color:var(--gold)">◆${v}</b>!${extra}`);
+}
+
+/* ---- Achievements ---- */
+const maxTierOwned=()=>Math.max(0,...save.army.map(u=>TYPES[u.type].tier));
+const ACH=[
+  ['blood','🩸','First Blood','Destroy an enemy piece.',1,()=>save.stats.kills,5],
+  ['slayer','⚔️','Slayer','Destroy 50 enemy pieces.',50,()=>save.stats.kills,20],
+  ['warmonger','💀','Warmonger','Destroy 250 enemy pieces.',250,()=>save.stats.kills,60],
+  ['annihilator','☠️','Annihilator','Destroy 1000 enemy pieces.',1000,()=>save.stats.kills,200],
+  ['win1','🏅','First Victory','Win a campaign battle.',1,()=>save.wins,5],
+  ['win10','🎖️','Veteran','Win 10 campaign battles.',10,()=>save.wins,25],
+  ['win50','🏆','Conqueror','Win 50 campaign battles.',50,()=>save.wins,100],
+  ['lvl5','🪜','Climbing','Reach campaign level 5.',5,()=>save.level,10],
+  ['lvl15','⛰️','Summit','Reach campaign level 15.',15,()=>save.level,50],
+  ['lvl30','🌌','Beyond the Architect','Reach campaign level 30.',30,()=>save.level,150],
+  ['army10','👥','Full Squad','Have 10 pieces in your army.',10,()=>save.army.length,15],
+  ['army20','🏰','Legion','Have 20 pieces in your army.',20,()=>save.army.length,60],
+  ['tier3','⬆️','Promoted','Own a Tier III piece.',3,maxTierOwned,10],
+  ['tier5','💜','Ascended','Own a Tier V piece.',5,maxTierOwned,40],
+  ['tier6','🔥','Mythic','Own a Tier VI piece.',6,maxTierOwned,100],
+  ['owner','👑','The Owner','Own an Owner Tier piece.',7,maxTierOwned,200],
+  ['box1','📦','Lucky Dip','Open a loot box.',1,()=>save.stats.boxes,5],
+  ['box25','🎰','Box Addict','Open 25 loot boxes.',25,()=>save.stats.boxes,50],
+  ['sell5','💰','Merchant','Sell 5 pieces.',5,()=>save.stats.sold,15],
+  ['perk10','🔧','Tinkerer','Buy 10 piece upgrades.',10,()=>save.stats.perks,20],
+  ['perk50','⚒️','Master Smith','Buy 50 piece upgrades.',50,()=>save.stats.perks,80],
+  ['buff5','📜','Quartermaster','Own 5 army buffs.',5,()=>save.buffs.length,25],
+  ['buff20','🎗️','Supreme Commander','Own 20 army buffs.',20,()=>save.buffs.length,120],
+  ['streak7','📅','Loyal','Reach a 7-day daily streak.',7,()=>save.stats.bestStreak||0,50],
+  ['bal1','⚖️','Fair Fight','Win a Balanced Battle.',1,()=>save.stats.bwins,50],
+  ['bal5','🛡️','Unbreakable','Win 5 Balanced Battles.',5,()=>save.stats.bwins,200],
+  ['pvp1','🌐','Online Warrior','Finish an online match.',1,()=>save.stats.pvp,15],
+  ['rich','💎','Hoarder','Hold ◆1000 at once.',1000,()=>save.stats.maxCoins||0,50],
+].map(([id,ic,name,desc,goal,fn,reward])=>({id,ic,name,desc,goal,fn,reward}));
+const achReady=a=>a.fn()>=a.goal&&!save.achClaimed.includes(a.id);
+function checkAch(){
+  if(!save.achSeen){save.achSeen=ACH.filter(a=>a.fn()>=a.goal).map(a=>a.id)} // first run: no toast storm
+  for(const a of ACH)if(a.fn()>=a.goal&&!save.achSeen.includes(a.id)){save.achSeen.push(a.id);setTimeout(()=>{toast(`🏆 Achievement unlocked: ${a.name}! Claim ◆${a.reward} in Trophies.`);SFX.buy()},300)}
+  const n=ACH.filter(achReady).length,d=$('#achDot');if(d){d.textContent=n;d.classList.toggle('on',n>0)}
+}
+function goTrophies(){if(!leaveCheck())return;renderTrophies();show('trophies')}
+function renderTrophies(){
+  const done=ACH.filter(a=>a.fn()>=a.goal).length,ready=ACH.filter(achReady).length;
+  $('#achSummary').innerHTML=`<b style="color:var(--text)">${done}/${ACH.length}</b> unlocked · ${ready} reward${ready!==1?'s':''} waiting`;
+  $('#claimAllBtn').disabled=!ready;
+  $('#achList').innerHTML=ACH.map(a=>{const v=Math.min(a.fn(),a.goal),ok=v>=a.goal,cl=save.achClaimed.includes(a.id);
+    return `<div class="card ach ${ok?'done':''} ${cl?'claimed':''}"><div class="ai">${a.ic}</div><div class="grow"><h4>${a.name}</h4><p>${a.desc}</p>
+      <div class="apbar"><i style="width:${v/a.goal*100}%"></i></div>
+      <div class="ach-foot"><span>${v}/${a.goal} · ◆${a.reward}</span>${cl?'<span class="owned">✓ Claimed</span>':ok?`<button class="btn sm primary" onclick="claimAch('${a.id}')">Claim ◆${a.reward}</button>`:'🔒'}</div></div></div>`}).join('');
+}
+function claimAch(id){const a=ACH.find(x=>x.id===id);if(!a||!achReady(a))return;save.achClaimed.push(id);save.coins+=a.reward;persist();renderTrophies();SFX.win();toast(`+◆${a.reward} for ${a.name}`)}
+function claimAllAch(){const r=ACH.filter(achReady);if(!r.length)return;let t=0;r.forEach(a=>{save.achClaimed.push(a.id);t+=a.reward});save.coins+=t;persist();renderTrophies();SFX.win();toast(`+◆${t} from ${r.length} achievement${r.length>1?'s':''}`)}
+
 function startPvp(state,my,names){
   G={mode:'pvp',state,my,sel:null,inspect:null,last:null,log:[],over:false,busy:false,names,subs:{w:'White · moves first',b:'Black'},caps:{w:[],b:[]}};
   closeModal();initBoard();show('game');render();
@@ -1529,7 +1833,7 @@ function initBoard(){
 }
 function canAct(){return G&&!G.over&&!G.busy&&G.state.turn===G.my}
 function clickSq(r,c){
-  if(!G||G.over)return;const p=at(G.state,r,c);
+  if(!G||G.over)return;let p=at(G.state,r,c);if(p&&p.inv&&p.side!==G.my)p=null;
   if(G.sel&&canAct()){const sp=G.state.pieces.find(x=>x.id===G.sel);
     if(sp){const m=movesFor(G.state,sp).find(m=>m.r===r&&m.c===c);
       if(m){
@@ -1553,9 +1857,12 @@ function makeMove(m,remote){
   const res=applyMove(s,mv);G.sel=null;
   if(mv.pass)addLog(`❄ All of ${esc(G.names[side])}'s pieces are frozen, so the turn is skipped.`,'s');
   else{
-    G.last={from:from.r*8+from.c,to:mv.r*8+mv.c};const to=sqName(mv.r,mv.c);
+    const sneaky=mv.kind==='tp'&&side!==G.my;
+    G.last={from:from.r*8+from.c,to:sneaky?-1:mv.r*8+mv.c};const to=sneaky?'?':sqName(mv.r,mv.c);
     if(mv.kind==='swap')addLog(`${who} swaps places with <b>${esc(res.ev[0].t.name)}</b>`,'s');
     else if(mv.shoot)addLog(`${who} fires at ${to}`,'');
+    else if(mv.kind==='tp')addLog(sneaky?`${who} teleports into the shadows…`:`${who} shadow-steps to ${to}`,'s');
+    else if(mv.kind==='pull')addLog(`${who} throws a hook at ${to}`,'');
     else if(TYPES[pType].explode&&mv.cap)addLog(`${who} explodes at ${to}!`,'x');
     else addLog(`${who} ${sqName(from.r,from.c)} → ${to}`,'');
   }
@@ -1566,6 +1873,7 @@ function makeMove(m,remote){
   if(mv.shoot&&from){sounds.add('shoot');vis.push(()=>bolt(from,{r:mv.r,c:mv.c},side==='w'?'#ffd98a':'#ff8a5c'))}
   for(const e of res.ev){
     const nm=e.t?`<b>${esc(e.t.name)}</b> the ${TYPES[e.t.type].name}`:'';
+    if(e.k==='capture'&&e.t.side!==G.my)save.stats.kills++;
     if(e.k==='capture'){G.caps[opp(e.t.side)].push(e.t.type);if(G.mode==='bot'&&e.t.side!==G.my&&hasBuff('plunder'))G.plunder=(G.plunder||0)+1;if(G.mode==='bot'&&e.t.side!==G.my&&p&&p.side===G.my&&has(p,'hunter'))G.plunder=(G.plunder||0)+1;addLog(`✖ ${nm} is destroyed`,'x');sounds.add('cap');fx.push([e.r,e.c,'Destroyed!']);
       vis.push(()=>impact(e.r,e.c,e.t.side==='w'?'#fff4dc':'#9aa6bd',hitDelay))}
     else if(e.k==='shield'){addLog(`🛡 ${nm}'s shield absorbs the hit`,'s');sounds.add('shield');fx.push([e.r,e.c,'🛡 Blocked!']);bumps.push(e.t.id);
@@ -1580,6 +1888,16 @@ function makeMove(m,remote){
     else if(e.k==='thorns'){addLog(`🌵 ${nm}'s thorns strike back!`,'x');sounds.add('thorns');fx.push([e.r,e.c,'🌵 Thorns']);vis.push(()=>sparks(e.r,e.c,'#7bd96a',hitDelay+200))}
     else if(e.k==='burst'){addLog(`✴ ${nm} bursts with Last Light!`,'x');sounds.add('burst');fx.push([e.r,e.c,'✴ Burst']);vis.push(()=>explode(e.r,e.c,hitDelay+120,'#fff1a8'))}
     else if(e.k==='regen'){addLog(`♻ ${nm} regenerates a shield`,'s');sounds.add('mend');fx.push([e.r,e.c,'♻ +Shield']);vis.push(()=>rise(e.r,e.c,'#5cb8ff',hitDelay+80))}
+    else if(e.k==='clone'){addLog(`🐴 ${nm} leaves a copy of itself behind!`,'s');sounds.add('swap');fx.push([e.r,e.c,'🐴 Copy!']);vis.push(()=>sparks(e.r,e.c,'#ffc94d',hitDelay,10))}
+    else if(e.k==='vanish'){if(e.t.side===G.my){addLog(`🥷 ${nm} vanishes. The enemy can't see it!`,'s');vis.push(()=>sparks(e.r,e.c,'#b07cff',0,14))}sounds.add('swap')}
+    else if(e.k==='hook'){addLog(`🪝 ${nm} is hooked and dragged in`,'s');sounds.add('leech');fx.push([e.r,e.c,'🪝 Hooked']);vis.push(()=>sparks(e.r,e.c,'#c7cfdc',hitDelay))}
+    else if(e.k==='push'){addLog(`💨 ${e.n} enem${e.n>1?'ies are':'y is'} blown back`,'s');sounds.add('swap');fx.push([e.r,e.c,'💨 Gust!']);vis.push(()=>sparks(e.r,e.c,'#bfe8ff',hitDelay,16))}
+    else if(e.k==='magnet'){addLog(`🧲 ${e.n} enem${e.n>1?'ies are':'y is'} pulled closer`,'s');sounds.add('leech');fx.push([e.r,e.c,'🧲 Pull!']);vis.push(()=>sparks(e.r,e.c,'#ff5a6e',hitDelay,16))}
+    else if(e.k==='shatter'){addLog(`💔 ${e.n} enemy shield${e.n>1?'s shatter':' shatters'}`,'x');sounds.add('thorns');fx.push([e.r,e.c,'💔 Wail!']);vis.push(()=>sparks(e.r,e.c,'#b07cff',hitDelay,18))}
+    else if(e.k==='reflect'){addLog(`🪞 ${nm} reflects the shot back!`,'s');sounds.add('shield');fx.push([e.r,e.c,'🪞 Reflect!']);vis.push(()=>sparks(e.r,e.c,'#e8f4ff',hitDelay))}
+    else if(e.k==='charm'){addLog(`💗 ${nm} is charmed and switches sides!`,'s');sounds.add('mend');fx.push([e.r,e.c,'💗 Charmed!']);vis.push(()=>rise(e.r,e.c,'#ff7ab8',hitDelay))}
+    else if(e.k==='shift'){addLog(`🎭 ${esc(e.t.name)} shapeshifts into a ${TYPES[e.t.type].name}!`,'s');sounds.add('reborn');fx.push([e.r,e.c,'🎭 Shift!']);vis.push(()=>sparks(e.r,e.c,'#ffd98a',hitDelay+100,14))}
+    else if(e.k==='sprout'){addLog(`🌱 A Sapling sprouts`,'s');sounds.add('mend');vis.push(()=>rise(e.r,e.c,'#5ee0a0',hitDelay))}
     else if(e.k==='swap'){sounds.add('swap');vis.push(()=>{if(from)sparks(from.r,from.c,'#5cb8ff',0,6);sparks(mv.r,mv.c,'#5cb8ff',0,6)})}
   }
   if(!sounds.size)sounds.add('move');
@@ -1650,10 +1968,12 @@ function renderPieces(){
   const layer=$('#pieces');const seen=new Set();
   for(const p of G.state.pieces){
     seen.add(p.id);let el=layer.querySelector(`.piece[data-id="${p.id}"]`);
-    if(!el){el=document.createElement('div');el.className='piece '+p.side+(TYPES[p.type].tier>=5?' tv'+TYPES[p.type].tier:'');el.dataset.id=p.id;
+    if(el&&el.dataset.key!==p.type+p.side){el.remove();el=null} // shapeshifted or charmed
+    if(!el){el=document.createElement('div');el.className='piece '+p.side+(TYPES[p.type].tier>=5?' tv'+TYPES[p.type].tier:'')+(p.big?' big':'');el.dataset.id=p.id;el.dataset.key=p.type+p.side;
       el.innerHTML=`<div class="disc">${ICON[p.type]}<span class="sbadge"></span>${p.lv?`<span class="lvb">★${p.lv}</span>`:''}</div><div class="plabel">${TYPES[p.type].name}</div>`;layer.appendChild(el)}
-    const dr=flip()?7-p.r:p.r,dc=flip()?7-p.c:p.c;
-    el.style.transform=`translate(${dc*100}%,${dr*100}%)`;
+    const e1=p.big?1:0,dr=flip()?7-p.r-e1:p.r,dc=flip()?7-p.c-e1:p.c,u=p.big?50:100;
+    el.style.transform=`translate(${dc*u}%,${dr*u}%)`;
+    const hid=!!p.inv&&p.side!==G.my;el.classList.toggle('hidden',hid);el.classList.toggle('ghosted',!!p.inv&&!hid);
     el.classList.toggle('shielded',p.shield>0);el.classList.toggle('frozen',!!p.frozen);el.classList.toggle('sel',G.sel===p.id);
     const b=el.querySelector('.sbadge');b.textContent=p.shield>1?p.shield:'';b.style.display=p.shield>1?'grid':'none';
   }
@@ -1700,17 +2020,23 @@ function renderLog(){
 function endGame(o){
   if(!G)return;G.over=true;G.sel=null;render();
   const won=o===G.my,draw=o==='draw';let extra='';
-  if(G.mode==='bot'){
+  if(G.mode==='bot'&&G.balanced){
+    if(won){const gain=Math.max(10,save.coins);save.coins+=gain;save.stats.bwins++;extra=`You beat the Mirror Champion! Your coins were doubled: <b style="color:var(--gold)">+◆${gain}</b>.`}
+    else if(G.resigned)extra='You resigned. Nothing was lost.';
+    else extra=draw?'A draw. Nothing was won or lost.':'The Mirror Champion wins this time. Nothing was lost. Come back stronger!';
+    persist();
+  }else if(G.mode==='bot'){
     if(won){const rw=reward(G.level);save.coins+=rw;save.wins++;save.level++;extra=`You earned <b style="color:var(--gold)">◆${rw}</b>. Level ${save.level} (${botName(save.level)}) is now unlocked.`}
     else if(G.resigned){save.losses++;extra='You resigned. No coins this time.'}
     else{save.coins+=1;if(!draw)save.losses++;extra=`Consolation: <b style="color:var(--gold)">◆1</b>. Visit the Shop to power up and try again.`}
     if(G.plunder&&!G.resigned){save.coins+=G.plunder;extra+=` Loot from destroyed enemies: <b style="color:var(--gold)">+◆${G.plunder}</b>.`}
     persist();
-  }else extra=draw?'Neither side could break through.':won?`You defeated ${esc(G.names[opp(G.my)])}!`:`${esc(G.names[o])} wins this round.`;
+  }else{save.stats.pvp++;persist();extra=''}
+  if(G.mode==='pvp')extra=draw?'Neither side could break through.':won?`You defeated ${esc(G.names[opp(G.my)])}!`:`${esc(G.names[o])} wins this round.`;
   won?SFX.win():SFX.lose();
   const title=draw?'Draw':won?'Victory':'Defeat';
   const btns=G.mode==='bot'
-    ?`<button class="btn" onclick="goMenu()">Menu</button><button class="btn" onclick="goShop()">Shop</button><button class="btn" onclick="goFormation()">Formation</button><button class="btn primary" onclick="startBot()">${won?'Next battle →':'Retry'}</button>`
+    ?`<button class="btn" onclick="goMenu()">Menu</button><button class="btn" onclick="goShop()">Shop</button><button class="btn" onclick="goFormation()">Formation</button><button class="btn primary" onclick="${G.balanced?'openBalanced()':'startBot()'}">${G.balanced?'Fight again':won?'Next battle →':'Retry'}</button>`
     :`<button class="btn" onclick="goMenu()">Menu</button><button class="btn" onclick="closeModal()">View board</button><button class="btn primary" onclick="requestRematch()">Rematch</button>`;
   openModal(`<h2 class="end-title ${draw?'':won?'win':'lose'}">${title}</h2><p class="lead">${extra}</p><div class="btns">${btns}</div>`);
 }
@@ -1781,6 +2107,7 @@ function requestRematch(){
 }
 
 renderMenu();updateSoundBtn();
+window.addEventListener('load',()=>setTimeout(()=>{if(dailyState().can&&$('#menu').classList.contains('active')&&!$('#modal').classList.contains('open'))openDaily()},2400));
 (function(){let gone=false;const hide=()=>{if(gone)return;gone=true;const wait=Math.max(0,1400-(Date.now()-(window.__ld0||0)));
   setTimeout(()=>{const l=$('#loader');if(!l)return;l.classList.add('done');clearInterval(window.__ldT);setTimeout(()=>l.remove(),600)},wait)};
   if(document.readyState==='complete')hide();else addEventListener('load',hide);setTimeout(hide,4500)})();
