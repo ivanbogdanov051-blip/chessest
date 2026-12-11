@@ -997,6 +997,18 @@ function pieceDesc(type){const T=TYPES[type];return `<div class="desc"><p><b>Mov
 function perkTags(perks){const k=Object.keys(perks||{}).filter(k=>perks[k]>0);return k.length?`<div class="perktags">${k.map(x=>`<span class="ptag">${PERKS[x].name}${perks[x]>1?' ×'+perks[x]:''}</span>`).join('')}</div>`:''}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function botName(l){return l<=BOTS.length?BOTS[l-1]:`The Architect Mk ${l-BOTS.length+1}`}
+// bots sometimes get army buffs too: seeded per level, so the menu preview matches the battle
+const BOT_BUFFS=['rally','haste','vanguard','rations','ward','veterans','elite','cavalry','steel','frostammo','martyroath','fleetfoot','vetblades','winterkit','thornmail','medics','bloodpact','ascended','rearguard','siege','blinknet','phoenixbanner','twinbanner'];
+function botBuffs(level){
+  if(level<4)return [];
+  const rng=mulberry(level*104729+7);
+  if(rng()<.3)return [];                       // sometimes none at all
+  const n=1+Math.floor(rng()*Math.min(5,Math.floor((level-2)/3)));
+  const pool=BOT_BUFFS.filter(k=>ABUFFS[k].cost<=8+level*2),out=[];
+  while(out.length<n&&pool.length){const k=pool.splice(Math.floor(rng()*pool.length),1)[0];
+    if(k==='twinbanner'&&!out.includes('phoenixbanner'))continue;out.push(k)}
+  return out;
+}
 function botArmy(level){
   const rng=mulberry(level*7919+13);let budget=1+(level-1)*1.6;const arr=[];
   const maxTier=level<3?1:level<5?2:level<8?3:level<12?4:level<16?5:6;
@@ -1082,6 +1094,8 @@ function renderMenu(){
   $('#codexCount').textContent=`${Object.keys(TYPES).length} Unique Pieces`;
   $('#menuMine').innerHTML=save.army.map(u=>miniUnit(u,'w')).join('');
   $('#menuBot').innerHTML=botArmy(save.level).map(u=>miniUnit(u,'b')).join('');
+  const bb=botBuffs(save.level);
+  $('#menuBattleSub').textContent+=bb.length?` This bot has army buffs: ${bb.map(k=>ABUFFS[k].name).join(', ')}.`:'';
   $('#menuStats').innerHTML=`<b style="color:var(--text)">${save.wins}</b> wins · <b style="color:var(--text)">${save.losses}</b> losses · ${save.army.length}/${maxArmy()} pieces · army buffs: ${save.buffs.length?save.buffs.map(b=>ABUFFS[b].name).join(', '):'none'}`;
 }
 function resetProgress(){if(confirm('Reset all progress? Your army, upgrades and coins will be lost.')){save=freshSave();persist();renderMenu();toast('Progress reset')}}
@@ -1427,10 +1441,11 @@ function startBot(){
   if(G&&!G.over&&!leaveCheck())return;
   if(G&&G.mode==='pvp')cleanupNet();
   persist();const lvl=save.level;
-  G={mode:'bot',state:buildState(mySpec(),{army:botArmy(lvl),buffs:[]}),my:'w',sel:null,inspect:null,last:null,log:[],over:false,busy:false,
+  G={mode:'bot',state:buildState(mySpec(),{army:botArmy(lvl),buffs:botBuffs(lvl)}),my:'w',sel:null,inspect:null,last:null,log:[],over:false,busy:false,
      names:{w:save.name||'You',b:botName(lvl)},subs:{w:'You',b:`Bot · Level ${lvl}`},level:lvl,caps:{w:[],b:[]}};
   closeModal();initBoard();show('game');render();
-  addLog(`Battle vs ${botName(lvl)} begins. You move first.`,'');renderLog();
+  addLog(`Battle vs ${botName(lvl)} begins. You move first.`,'');
+  const bb=botBuffs(lvl);if(bb.length)addLog(`⚑ ${botName(lvl)} fights with army buffs: <b>${bb.map(k=>ABUFFS[k].name).join(', ')}</b>.`,'s');renderLog();
 }
 function startPvp(state,my,names){
   G={mode:'pvp',state,my,sel:null,inspect:null,last:null,log:[],over:false,busy:false,names,subs:{w:'White · moves first',b:'Black'},caps:{w:[],b:[]}};
