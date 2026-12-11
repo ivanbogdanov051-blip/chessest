@@ -844,8 +844,8 @@ const TYPES={
     move:'Moves 1 square in any direction.',ability:'Wooden Horse: every time it moves, it leaves a copy of itself on the square it left, and every copy does the same. You can only own one. Cannot be upgraded.',up:[]},
   titangolem:{name:'Titan Golem',tier:7,value:15,big:true,shield:5,hardshield:true,noUp:true,pat:[{d:TWO_O,n:1,leap:true},{d:DIAG,n:2}],
     move:'Takes up 4 squares (2×2). Jumps exactly 2 squares straight, or moves 1 or 2 squares diagonally. The lit squares show where its top-left corner lands.',ability:'Colossus: crushes every enemy under all 4 squares it lands on. Starts with 5 shields that nothing can pierce. Cannot be upgraded.',up:[]},
-  ninja:{name:'Ninja',tier:7,value:9,ninja:true,noUp:true,pat:[{d:ALL8,n:1}],
-    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Cannot be upgraded.',up:[]},
+  ninja:{name:'Ninja',tier:7,value:10,ninja:true,pierce:true,noUp:true,pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Pierce: its attacks ignore shields. Vanishing Strike: every kill instantly teleports it back beside a friendly piece. Cannot be upgraded.',up:[]},
 };
 // extra promotion paths so old pieces can reach the new ones
 [['acolyte','zealot'],['militia','shieldmaiden'],['cryomancer','frostqueen'],['juggernaut','behemoth'],['lancer','grandmaster'],['vampire','kraken'],['sniper','stormlord'],['cleric','seraph'],['golem','behemoth'],['ranger','stormlord']].forEach(([a,b])=>TYPES[a].up.push(b));
@@ -1574,6 +1574,14 @@ function applyMove(s,m){
       if(k==='capture'&&!m.shoot&&has(p,'transform')&&alive(p)&&N.tier<7&&!N.token&&!N.big&&t.type!==p.type){p.type=t.type;ev.push({k:'shift',t:p,r:p.r,c:p.c})}
     }else if(!t&&alive(p)){p.r=m.r;p.c=m.c}
     if(m.kind==='tp'&&alive(p)){p.inv=true;ev.push({k:'vanish',t:p,r:p.r,c:p.c})}
+    if(has(p,'ninja')&&alive(p)&&!p.big&&ev.some(e=>e.k==='capture'&&e.t.side!==side)){
+      // Kill reward: blink back beside a friendly piece, picking the square farthest from enemies.
+      const foes=s.pieces.filter(q=>q.side!==side);let best=null,bd=-1;
+      for(let k=0;k<64;k++){const r=k>>3,c=k&7,sq={r,c};if(at(s,r,c))continue;
+        if(!s.pieces.some(f=>f!==p&&f.side===side&&cheb(f,sq)===1))continue;
+        const d=foes.length?Math.min(...foes.map(q=>cheb(q,sq))):9;if(d>bd){bd=d;best=sq}}
+      if(best){const r0=p.r,c0=p.c;p.r=best.r;p.c=best.c;ev.push({k:'blinkback',t:p,r:p.r,c:p.c,fr:r0,fc:c0})}
+    }
   }
   const moved=alive(p)&&(p.r!==fr||p.c!==fc)&&m.kind!=='swap';
   if(moved&&has(p,'clone')&&!at(s,fr,fc)){const q=spawn(s,p,p.type,fr,fc);q.shield=p.shield;q.x=p.x;ev.push({k:'clone',t:q,r:fr,c:fc})}
@@ -1890,6 +1898,7 @@ function makeMove(m,remote){
     else if(e.k==='regen'){addLog(`♻ ${nm} regenerates a shield`,'s');sounds.add('mend');fx.push([e.r,e.c,'♻ +Shield']);vis.push(()=>rise(e.r,e.c,'#5cb8ff',hitDelay+80))}
     else if(e.k==='clone'){addLog(`🐴 ${nm} leaves a copy of itself behind!`,'s');sounds.add('swap');fx.push([e.r,e.c,'🐴 Copy!']);vis.push(()=>sparks(e.r,e.c,'#ffc94d',hitDelay,10))}
     else if(e.k==='vanish'){if(e.t.side===G.my){addLog(`🥷 ${nm} vanishes. The enemy can't see it!`,'s');vis.push(()=>sparks(e.r,e.c,'#b07cff',0,14))}sounds.add('swap')}
+    else if(e.k==='blinkback'){addLog(`🥷 ${nm} blinks back to its allies at ${sqName(e.r,e.c)}`,'s');sounds.add('swap');fx.push([e.r,e.c,'🥷 Blink!']);vis.push(()=>{sparks(e.fr,e.fc,'#b07cff',hitDelay,12);sparks(e.r,e.c,'#b07cff',hitDelay+120,14)})}
     else if(e.k==='hook'){addLog(`🪝 ${nm} is hooked and dragged in`,'s');sounds.add('leech');fx.push([e.r,e.c,'🪝 Hooked']);vis.push(()=>sparks(e.r,e.c,'#c7cfdc',hitDelay))}
     else if(e.k==='push'){addLog(`💨 ${e.n} enem${e.n>1?'ies are':'y is'} blown back`,'s');sounds.add('swap');fx.push([e.r,e.c,'💨 Gust!']);vis.push(()=>sparks(e.r,e.c,'#bfe8ff',hitDelay,16))}
     else if(e.k==='magnet'){addLog(`🧲 ${e.n} enem${e.n>1?'ies are':'y is'} pulled closer`,'s');sounds.add('leech');fx.push([e.r,e.c,'🧲 Pull!']);vis.push(()=>sparks(e.r,e.c,'#ff5a6e',hitDelay,16))}

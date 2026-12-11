@@ -1,5 +1,5 @@
 // Chessest service worker: lets the game install as an app and play offline vs the bot.
-const CACHE = 'chessest-v9';
+const CACHE = 'chessest-v10';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
