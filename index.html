@@ -908,12 +908,12 @@ const TYPES={
     move:'Steps 1 square straight, and captures 1 square diagonally.',ability:'Sprout: planted by a Treant, with 1 shield. Cannot be recruited.',up:[]},
 
   /* ================= OWNER TIER ================= */
-  trojan:{name:'Trojan Pawn',tier:7,value:5,clone:true,noUp:true,unique:true,pat:[{d:ALL8,n:1}],
-    move:'Moves 1 square in any direction.',ability:'Wooden Horse: every time it moves, it leaves a copy of itself on the square it left, and every copy does the same. You can only own one. Cannot be upgraded.',up:[]},
+  trojan:{name:'Trojan Pawn',tier:7,value:6,shield:1,clone:true,noUp:true,unique:true,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Wooden Horse: starts with a shield. Every time it moves, it leaves a copy of itself on the square it left, and every copy does the same. You can only own one. Cannot be upgraded.',up:[]},
   titangolem:{name:'Titan Golem',tier:7,value:15,big:true,shield:5,hardshield:true,noUp:true,pat:[{d:TWO_O,n:1,leap:true},{d:DIAG,n:2}],
     move:'Takes up 4 squares (2×2). Jumps exactly 2 squares straight, or moves 1 or 2 squares diagonally. The lit squares show where its top-left corner lands.',ability:'Colossus: crushes every enemy under all 4 squares it lands on. Starts with 5 shields that nothing can pierce. Cannot be upgraded.',up:[]},
   ninja:{name:'Ninja',tier:7,value:10,ninja:true,pierce:true,noUp:true,pat:[{d:ALL8,n:1}],
-    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it instantly strikes the strongest enemy next to it, then turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Pierce: its attacks ignore shields. Vanishing Strike: every kill instantly teleports it back beside a friendly piece. Cannot be upgraded.',up:[]},
+    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it instantly strikes the strongest enemy next to it, then turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Pierce: its attacks ignore shields. Untouchable: thorns and spikes never hurt it. Vanishing Strike: every kill instantly teleports it back beside a friendly piece. Cannot be upgraded.',up:[]},
 };
 // extra promotion paths so old pieces can reach the new ones
 [['acolyte','zealot'],['militia','shieldmaiden'],['cryomancer','frostqueen'],['juggernaut','behemoth'],['lancer','grandmaster'],['vampire','kraken'],['sniper','stormlord'],['cleric','seraph'],['golem','behemoth'],['ranger','stormlord']].forEach(([a,b])=>TYPES[a].up.push(b));
@@ -1656,14 +1656,14 @@ function applyMove(s,m){
       if(has(p,'combust')){const near=s.pieces.filter(q=>q.side===t.side&&!q.inv&&cheb(q,{r,c})<=1);if(near.length){ev.push({k:'combust',n:near.length,r,c});near.forEach(plain)}}
     }
     if(k==='shield'&&t.side!==side){
-      if(has(t,'retaliate')&&alive(p)){ev.push({k:'retaliate',t,r:t.r,c:t.c});plain(p)}
+      if(has(t,'retaliate')&&alive(p)&&!has(p,'ninja')){ev.push({k:'retaliate',t,r:t.r,c:t.c});plain(p)}
       if(has(p,'steal')&&alive(p)&&(p.shield||0)<2){p.shield=(p.shield||0)+1;ev.push({k:'steal',t:p,r:p.r,c:p.c})}
       if(has(t,'bulwark')){let n=0;for(const q of s.pieces)if(q.side===t.side&&q!==t&&cheb(q,t)===1&&!(q.shield>0)){q.shield=1;n++}if(n)ev.push({k:'mend',n,r:t.r,c:t.c})}
     }
     if(k==='capture'){
       if(has(p,'leech')&&alive(p)&&p.shield<3){p.shield++;ev.push({k:'leech',t:p,r:p.r,c:p.c})}
       if(has(t,'burst')){ev.push({k:'burst',t,r,c});for(const q of s.pieces.slice())if(q.side!==t.side&&Math.max(Math.abs(q.r-r),Math.abs(q.c-c))<=1)plain(q)}
-      if(has(t,'thorns')&&alive(p)){ev.push({k:'thorns',t,r:p.r,c:p.c});plain(p)}
+      if(has(t,'thorns')&&alive(p)&&!has(p,'ninja')){ev.push({k:'thorns',t,r:p.r,c:p.c});plain(p)}
     }else if(has(p,'chill')&&alive(t)&&!t.immune&&!t.frozen&&!has(t,'ward')){t.frozen=true;ev.push({k:'chill',t,r:t.r,c:t.c})}
     return k;
   };
