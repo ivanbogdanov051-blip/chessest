@@ -279,6 +279,7 @@ button{font:inherit;cursor:pointer}
 .day .dg{font-size:22px;display:block;margin:6px 0 2px}
 .day b{display:block;font-size:15px;color:var(--gold)}
 .day.done{opacity:.45}
+.day .dchest svg{width:30px;height:30px;vertical-align:middle}
 .day.today{border-color:var(--gold);box-shadow:0 0 18px rgba(242,184,75,.35);color:var(--text);transform:translateY(-3px)}
 @media(max-width:600px){.daygrid{grid-template-columns:repeat(4,1fr)}}
 .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
@@ -423,7 +424,7 @@ input[type=text]:focus{border-color:var(--gold)}
     </div>
     <div class="card mcard" onclick="openDaily()">
       <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><rect x="6" y="18" width="36" height="10" rx="2"/><rect x="9" y="28" width="30" height="16" rx="2"/><rect x="21" y="18" width="6" height="26" fill="#0005"/><path d="M24 18 C18 6 8 10 14 16 Z M24 18 C30 6 40 10 34 16 Z"/></svg></div>
-      <span class="tag">Daily Reward</span><h3 id="menuDailyTitle">Claim Your Gift</h3><p id="menuDailySub">Log in every day for bigger rewards. Day 7 gives a free Rare Chest piece.</p>
+      <span class="tag">Daily Reward</span><h3 id="menuDailyTitle">Claim Your Gift</h3><p id="menuDailySub">Log in every day for bigger rewards: free chest pieces on days 2, 4, 6 and a Legendary Vault on day 7.</p>
     </div>
     <div class="card mcard" onclick="goTrophies()">
       <div class="ic"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 6 H34 V18 C34 25 30 29 24 30 C18 29 14 25 14 18 Z M14 9 H6 C6 17 9 21 14 22 Z M34 9 H42 C42 17 39 21 34 22 Z"/><rect x="21" y="30" width="6" height="7"/><rect x="14" y="37" width="20" height="6" rx="2"/></svg></div>
@@ -833,6 +834,73 @@ const TYPES={
     move:'Moves 1 or 2 squares in any direction, but cannot capture by moving.',ability:'Charm: shoots up to 3 squares in any direction. Tier I and II enemies she hits switch to your side. Stronger enemies just take a normal hit.',up:['eventhorizon','oracle']},
   eventhorizon:{name:'Event Horizon',tier:6,value:18,magnet:7,shatter:true,pat:[{d:ALL8,n:4},{d:TWO,n:1,leap:true}],
     move:'Moves 1 to 4 squares in any direction, or jumps exactly 2 squares in any direction.',ability:'Gravity Well: after moving, pulls the nearest enemy in every direction 1 square closer (any distance) and strips a shield from every enemy within 2 squares.',up:[]},
+  /* ================= WAVE 6: each has its own unique ability ================= */
+  peasant:{name:'Peasant',tier:1,value:1.1,grow:'bandit',pat:[{d:ALL8,n:1}],
+    move:'Moves 1 square in any direction.',ability:'Rise Up: after destroying 2 enemies in one battle, it turns into a Bandit for the rest of the battle.',up:['bandit','herald','torchbearer']},
+  mole:{name:'Mole',tier:1,value:1.3,burrow:true,pat:[{d:ORTH,n:2,ghost:true,mode:'move'},{d:ORTH,n:1}],
+    move:'Moves 1 square straight, or tunnels up to 2 squares straight under pieces (no capture when tunnelling).',ability:'Underground: shots can never target it. Only melee attacks and blasts can reach it.',up:['brawler','sentry']},
+  firefly:{name:'Firefly',tier:1,value:1.2,flare:true,burst:true,pat:[{d:DIAG,n:2}],
+    move:'Moves 1 or 2 squares diagonally.',ability:'Glowlight: enemies within 2 squares of it cannot turn invisible. When destroyed, it bursts and hits every enemy next to it.',up:['torchbearer','herald']},
+  urchin:{name:'Sea Urchin',tier:1,value:1.4,shield:1,retaliate:true,pat:[{d:ORTH,n:1,mode:'move'},{d:ALL8,n:1,mode:'cap'}],
+    move:'Moves 1 square straight. Captures 1 square in any direction.',ability:'Spike Back: starts with a shield. Whenever its shield blocks a hit, the attacker takes a hit too.',up:['tidecaller','sentry']},
+  apprentice:{name:'Apprentice',tier:1,value:1.4,focus:true,pat:[{d:ORTH,n:1,mode:'move'},{d:ORTH,n:2,mode:'shoot'}],
+    move:'Moves 1 square straight, but cannot capture by moving.',ability:'Spark & Focus: shoots an enemy 1 or 2 squares away in a straight line. After shooting, it gains a shield if it has none.',up:['sentry','tidecaller']},
+  boar:{name:'Boar',tier:1,value:1.4,knock:true,pat:[{d:ORTH,n:2}],
+    move:'Charges 1 or 2 squares in a straight line.',ability:'Knockback: if its target survives the hit, the target is knocked up to 2 squares backwards.',up:['brawler','bandit']},
+
+  bandit:{name:'Bandit',tier:2,value:2.7,steal:true,hunter:true,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Mug: when it hits a shield, it steals that shield for itself (up to 2). Every enemy it destroys in a bot battle earns +◆1.',up:['outlaw','pyromancer']},
+  torchbearer:{name:'Torchbearer',tier:2,value:2.7,fireline:true,pat:[{d:ORTH,n:2},{d:DIAG,n:1}],
+    move:'Moves 1 or 2 squares straight, or 1 diagonally.',ability:'Fire Trail: when it destroys an enemy, the flames carry on and hit the enemy right behind it in the same line.',up:['pyromancer','ironclad']},
+  herald:{name:'Herald',tier:2,value:2.6,summon:'peasant',pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Call to Arms: every 3rd move, a Peasant answers the call and appears on the square it left.',up:['ironclad','stormcaller']},
+  sentry:{name:'Sentry',tier:2,value:2.7,shield:1,overwatch:true,pat:[{d:ORTH,n:1},{d:ORTH,n:2,mode:'shoot'}],
+    move:'Moves 1 square straight, and shoots enemies 2 squares away in a straight line.',ability:'Overwatch: starts with a shield. Any enemy that moves next to it is shot instantly (unless the Sentry is frozen).',up:['outlaw','stormcaller']},
+  tidecaller:{name:'Tidecaller',tier:2,value:2.6,swap:{who:'enemy',r:2,min:2},pat:[{d:ALL8,n:1},{d:DIAG,n:2,mode:'move'}],
+    move:'Moves 1 square in any direction, or 2 diagonally without capturing.',ability:'Riptide: as its move, it can swap places with any enemy exactly 2 squares away, dragging it out of position.',up:['maelstrom','stormcaller']},
+  brawler:{name:'Brawler',tier:2,value:2.8,stomp:true,pat:[{d:ORTH,n:1},{d:DIAG,n:1,mode:'move'}],
+    move:'Moves 1 square in any direction, but only captures straight.',ability:'Ground Pound: after moving, it hits every enemy next to it.',up:['earthshaker','ironclad']},
+
+  outlaw:{name:'Outlaw',tier:3,value:4.4,doubletap:true,pat:[{d:ALL8,n:2},{d:ORTH,n:4,mode:'shoot'}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Fan the Hammer: shoots up to 4 squares straight, and every shot fires twice at the same target.',up:['gunslinger','shadowmonk']},
+  pyromancer:{name:'Pyromancer',tier:3,value:4.4,combust:true,pat:[{d:ALL8,n:1,mode:'move'},{d:ALL8,n:3,mode:'shoot'}],
+    move:'Moves 1 square in any direction, but cannot capture by moving.',ability:'Combust: shoots up to 3 squares in any direction. An enemy it destroys explodes, hitting that enemy\'s own neighbouring allies.',up:['infernal','gunslinger']},
+  ironclad:{name:'Ironclad',tier:3,value:4.3,shield:2,bulwark:true,pat:[{d:ORTH,n:2},{d:DIAG,n:1}],
+    move:'Moves 1 or 2 squares straight, or 1 diagonally.',ability:'Bulwark: starts with 2 shields. Every time its shield blocks a hit, each adjacent ally without a shield gains one.',up:['warmammoth','infernal']},
+  stormcaller:{name:'Stormcaller',tier:3,value:4.4,chain:true,pat:[{d:ALL8,n:2},{d:ORTH,n:4,mode:'shoot'}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Chain Lightning: shoots up to 4 squares straight, and the bolt jumps to a second enemy next to the target.',up:['shadowmonk','tidequeen']},
+  maelstrom:{name:'Maelstrom',tier:3,value:4.2,vortex:true,pat:[{d:DIAG,n:3,ghost:true},{d:ORTH,n:1}],
+    move:'Glides 1 to 3 squares diagonally through pieces, or 1 straight.',ability:'Whirlpool: after moving, every enemy next to it is spun one square clockwise around it, scrambling their formation.',up:['tidequeen','shadowmonk']},
+  earthshaker:{name:'Earthshaker',tier:3,value:4.6,shield:1,fissure:true,pat:[{d:TWO_O,n:1,leap:true},{d:ORTH,n:1}],
+    move:'Jumps exactly 2 squares straight, or steps 1 straight.',ability:'Fissure: starts with a shield. After moving, cracks open in all 4 straight directions and hit the first enemy in each (up to 3 squares away).',up:['warmammoth','infernal']},
+
+  gunslinger:{name:'Gunslinger',tier:4,value:8,hipfire:true,pierce:true,pat:[{d:ALL8,n:2},{d:ALL8,n:4,mode:'shoot'}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Hip Fire: shoots up to 4 squares in any direction, ignoring shields. After it MOVES, it also fires a free shot at the nearest enemy in a straight line (up to 3 squares).',up:['marksman','phantomqueen']},
+  shadowmonk:{name:'Shadow Monk',tier:4,value:7.6,hitrun:true,ward:true,pat:[{d:ALL8,n:3,ghost:true},{d:KN,n:1,leap:true}],
+    move:'Glides 1 to 3 squares in any direction through pieces, or jumps in an L-shape.',ability:'Hit and Run: after destroying an enemy, it springs straight back to the square it attacked from. It can never be frozen.',up:['phantomqueen','marksman']},
+  infernal:{name:'Infernal',tier:4,value:8,hellgate:true,pat:[{d:ALL8,n:3},{d:TWO,n:1,leap:true}],
+    move:'Moves 1 to 3 squares in any direction, or jumps exactly 2 squares in any direction.',ability:'Hellgate: when destroyed, a portal opens and 2 Imps climb out to fight for you.',up:['infernolord','skyfortress']},
+  warmammoth:{name:'War Mammoth',tier:4,value:8.5,shield:2,momentum:true,pat:[{d:ORTH,n:3},{d:DIAG,n:1}],
+    move:'Charges 1 to 3 squares straight, or steps 1 diagonally.',ability:'Momentum: starts with 2 shields. After destroying an enemy by moving onto it, it keeps charging 1 more square in the same direction, hitting whatever enemy is there.',up:['skyfortress','infernolord']},
+  tidequeen:{name:'Tide Queen',tier:4,value:8,tsunami:true,pat:[{d:ALL8,n:4}],
+    move:'Moves 1 to 4 squares in any direction.',ability:'Tsunami: after moving, every enemy in her row and column (any distance) is washed 1 square away from her.',up:['phantomqueen','skyfortress']},
+
+  skyfortress:{name:'Sky Fortress',tier:5,value:13,shield:3,airraid:true,pat:[{d:ALL8,n:2},{d:ALL8,n:4,mode:'shoot'}],
+    move:'Moves 1 or 2 squares in any direction.',ability:'Air Raid: starts with 3 shields and shoots up to 4 squares in any direction. After moving, it bombs the most heavily shielded enemy within 3 squares.',up:['worldbreaker','celestial']},
+  phantomqueen:{name:'Phantom Queen',tier:5,value:13,haunt:true,pat:[{d:ALL8,n:5,ghost:true}],
+    move:'Glides 1 to 5 squares in any direction, through pieces.',ability:'Haunt: every enemy she destroys returns as a Spirit fighting on your side.',up:['eclipse','celestial']},
+  infernolord:{name:'Inferno Lord',tier:5,value:13.5,erupt:true,pat:[{d:ALL8,n:4},{d:KN,n:1,leap:true}],
+    move:'Moves 1 to 4 squares in any direction, or jumps in an L-shape.',ability:'Eruption: every 3rd move it erupts, hitting every enemy within 2 squares.',up:['worldbreaker','eclipse']},
+  marksman:{name:'Grand Marksman',tier:5,value:12.5,beam:true,pierce:true,pat:[{d:ALL8,n:1},{d:ALL8,n:7,mode:'shoot'}],
+    move:'Moves 1 square in any direction.',ability:'Through-Shot: shoots any distance in any direction, ignoring shields, and the bullet carries on through the target to hit EVERY enemy further along the line.',up:['eclipse','celestial']},
+
+  worldbreaker:{name:'World Breaker',tier:6,value:20,shield:2,godbreak:true,shatter:true,pat:[{d:ALL8,n:7},{d:TWO,n:1,leap:true}],
+    move:'Slides any distance in any direction, or jumps exactly 2 squares in any direction.',ability:'Godbreaker: its attacks pierce every shield, even ones that can\'t be pierced (like the Titan Golem\'s). Starts with 2 shields, and after moving strips a shield from every enemy within 2 squares.',up:[]},
+  eclipse:{name:'Eclipse',tier:6,value:19.5,eclipse:true,pierce:true,pat:[{d:ALL8,n:7,ghost:true}],
+    move:'Glides any distance in any direction, through pieces.',ability:'Totality: its attacks ignore shields. Every 4th move the sun goes dark and EVERY enemy on the board is frozen.',up:[]},
+  celestial:{name:'Celestial Sovereign',tier:6,value:20,shield:2,mend:true,ward:true,swap:{who:'ally',r:7},pat:[{d:ALL8,n:7},{d:KN,n:1,leap:true}],
+    move:'Slides any distance in any direction, jumps in an L-shape, or swaps places with ANY friendly piece on the board.',ability:'Divine Exchange: can trade places with any ally anywhere. Starts with 2 shields, gives a shield to adjacent allies after moving, and can never be frozen.',up:[]},
+
   /* summoned in battle only */
   slimeling:{name:'Slimeling',tier:1,token:true,value:.7,pat:[{d:ORTH,n:1}],
     move:'Moves 1 square straight.',ability:'Leftover: appears when a Slime is destroyed. Cannot be recruited.',up:[]},
@@ -845,7 +913,7 @@ const TYPES={
   titangolem:{name:'Titan Golem',tier:7,value:15,big:true,shield:5,hardshield:true,noUp:true,pat:[{d:TWO_O,n:1,leap:true},{d:DIAG,n:2}],
     move:'Takes up 4 squares (2×2). Jumps exactly 2 squares straight, or moves 1 or 2 squares diagonally. The lit squares show where its top-left corner lands.',ability:'Colossus: crushes every enemy under all 4 squares it lands on. Starts with 5 shields that nothing can pierce. Cannot be upgraded.',up:[]},
   ninja:{name:'Ninja',tier:7,value:10,ninja:true,pierce:true,noUp:true,pat:[{d:ALL8,n:1}],
-    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Pierce: its attacks ignore shields. Vanishing Strike: every kill instantly teleports it back beside a friendly piece. Cannot be upgraded.',up:[]},
+    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it instantly strikes the strongest enemy next to it, then turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Pierce: its attacks ignore shields. Vanishing Strike: every kill instantly teleports it back beside a friendly piece. Cannot be upgraded.',up:[]},
 };
 // extra promotion paths so old pieces can reach the new ones
 [['acolyte','zealot'],['militia','shieldmaiden'],['cryomancer','frostqueen'],['juggernaut','behemoth'],['lancer','grandmaster'],['vampire','kraken'],['sniper','stormlord'],['cleric','seraph'],['golem','behemoth'],['ranger','stormlord']].forEach(([a,b])=>TYPES[a].up.push(b));
@@ -856,6 +924,8 @@ const TYPES={
  ['behemoth','colossus'],['behemoth','dreadnought'],['seraph','hierophant'],['seraph','highwarden'],['seraph','pegasus'],['kraken','dreadnought'],['kraken','reaver'],
  ['pikeman','grappler'],['page','slime'],['crossbowman','watchtower'],['bramble','mirrorknight'],['scout','gale'],['guardian','lodestone'],
  ['druid','treant'],['mimic','changeling'],['wraith','banshee'],['tempest','eventhorizon'],
+ ['scout','outlaw'],['bomber','pyromancer'],['guardian','ironclad'],['cannon','gunslinger'],['berserker','warmammoth'],['monk','shadowmonk'],['stormmage','tidequeen'],
+ ['dragon','infernolord'],['seraph','skyfortress'],['valkyrie','marksman'],['lich','phantomqueen'],['nightblade','eclipse'],['colossus','worldbreaker'],['hierophant','celestial'],
  ['grandmaster','empress'],['grandmaster','doppel'],['grandmaster','pegasus'],['stormlord','tempest'],['stormlord','bombard']].forEach(([a,b])=>TYPES[a].up.push(b));
 const COST={2:3,3:6,4:10,5:45,6:150};
 const recruitCost=t=>Math.max(1,Math.ceil(3+TYPES[t].value)-(save&&save.buffs.includes('charter')?2:0));
@@ -1079,6 +1149,36 @@ const ICON={
   sapling:S1+'<rect x="22" y="22" width="4" height="19" rx="2"/><path d="M24 25 C14 25 8 17 10 8 C18 8 24 14 24 25 Z M24 21 C30 13 38 13 40 17 C38 23 30 25 24 21 Z"/><rect x="12" y="40" width="24" height="4" rx="2"/>'+E,
   trojan:S1+'<path d="M14 37 L16 27 C10 25 8 19 12 15 L22 4 L26 8 L30 4 L32 10 C38 14 40 21 38 27 L34 37 Z"/><rect x="8" y="36" width="32" height="4" rx="1"/><circle cx="15" cy="43" r="3.5"/><circle cx="33" cy="43" r="3.5"/>'+E,
   titangolem:S1+'<path d="M8 8 H40 V25 H45 V36 H37 V45 H28 V36 H20 V45 H11 V36 H3 V25 H8 Z M14 14 H20 V20 H14 Z M28 14 H34 V20 H28 Z" fill-rule="evenodd"/>'+E,
+  peasant:S1+'<circle cx="24" cy="21" r="7"/><path d="M6 15 H42 L33 8 H15 Z"/><path d="M13 44 C13 35 18 30 24 29 C30 30 35 35 35 44 Z"/>'+E,
+  mole:S1+'<ellipse cx="24" cy="27" rx="16" ry="12"/><path d="M38 23 L47 21 L41 30 Z"/><circle cx="33" cy="23" r="2" fill="#0007"/><rect x="4" y="40" width="40" height="5" rx="2.5"/>'+E,
+  firefly:S1+'<ellipse cx="24" cy="31" rx="7" ry="11"/><circle cx="24" cy="15" r="5"/><path d="M17 22 C5 13 3 27 17 28 Z M31 22 C43 13 45 27 31 28 Z" opacity=".55"/><circle cx="24" cy="36" r="4" fill="#fff6a0"/>'+E,
+  urchin:S1+'<circle cx="24" cy="25" r="10"/><path d="M24 3 L27 15 H21 Z M24 47 L21 35 H27 Z M2 25 L14 22 V28 Z M46 25 L34 28 V22 Z M8 9 L18 17 L15 20 Z M40 9 L33 20 L30 17 Z M8 41 L15 30 L18 33 Z M40 41 L30 33 L33 30 Z"/>'+E,
+  apprentice:S1+'<path d="M8 42 L30 20 L34 24 L12 46 Z"/><path d="M36 3 L38.5 9.5 L45 10 L40 14.5 L41.5 21 L36 17.5 L30.5 21 L32 14.5 L27 10 L33.5 9.5 Z"/>'+E,
+  boar:S1+'<path d="M5 30 C5 18 17 12 29 14 L40 9 L38 18 C44 22 44 32 38 36 H11 C7 36 5 34 5 30 Z"/><path d="M39 30 L46 23 L44 33 Z"/><rect x="11" y="35" width="5" height="9" rx="2"/><rect x="29" y="35" width="5" height="9" rx="2"/>'+E,
+  bandit:S1+'<circle cx="24" cy="22" r="17"/><rect x="6" y="15" width="36" height="9" rx="3" fill="#0007"/><path d="M12 46 L24 36 L36 46 Z"/>'+E,
+  torchbearer:S1+'<rect x="21" y="21" width="6" height="24" rx="2"/><path d="M24 2 C35 10 33 19 24 21 C15 19 13 10 24 2 Z"/><rect x="16" y="19" width="16" height="5" rx="2"/>'+E,
+  herald:S1+'<path d="M4 19 L26 10 V38 L4 29 Z"/><path d="M26 10 C37 10 44 16 44 24 C44 32 37 38 26 38 Z"/><rect x="8" y="30" width="6" height="12" rx="2"/>'+E,
+  sentry:S1+'<path d="M12 44 L15 15 H33 L36 44 Z"/><path d="M10 5 H16 V9 H21 V5 H27 V9 H32 V5 H38 V15 H10 Z"/><rect x="21" y="23" width="6" height="10" rx="3" fill="#0007"/>'+E,
+  tidecaller:S2+'<path d="M4 30 C10 22 16 22 20 30 C24 38 30 38 34 30 C38 22 42 22 44 26 M4 41 C10 35 16 35 20 41 C24 47 30 47 34 41"/><circle cx="24" cy="11" r="5"/>'+E,
+  brawler:S1+'<rect x="10" y="12" width="28" height="22" rx="6"/><path d="M17 12 V22 M24 12 V22 M31 12 V22" stroke="#0007" stroke-width="2.5"/><rect x="14" y="33" width="20" height="11" rx="3"/>'+E,
+  outlaw:S1+'<path d="M3 27 C10 34 38 34 45 27 C40 30 36 30 34 27 L31 10 C28 8 20 8 17 10 L14 27 C12 30 8 30 3 27 Z"/><circle cx="24" cy="40" r="6"/>'+E,
+  pyromancer:S1+'<path d="M24 3 C30 13 40 17 38 29 C36 40 30 45 24 45 C18 45 10 40 10 29 C10 21 16 17 18 9 C20 15 22 17 24 17 C22 11 22 7 24 3 Z"/><circle cx="24" cy="33" r="5" fill="#0006"/>'+E,
+  ironclad:S1+'<path d="M8 41 V24 C8 14 16 8 24 8 C32 8 40 14 40 24 V41 Z"/><rect x="14" y="22" width="20" height="5" rx="2" fill="#0007"/><path d="M24 0 L27 9 H21 Z M5 14 L13 16 L9 21 Z M43 14 L39 21 L35 16 Z"/>'+E,
+  stormcaller:S1+'<path d="M29 2 L10 28 H22 L18 46 L38 18 H26 Z"/><path d="M38 34 L44 36 L40 44" fill="none" stroke="currentColor" stroke-width="3"/>'+E,
+  maelstrom:S2+'<path d="M24 24 C24 20 30 20 30 24 C30 30 20 32 18 24 C16 14 32 12 36 22 C40 34 26 42 16 38 C6 34 6 18 12 12"/>'+E,
+  earthshaker:S1+'<path d="M3 34 H45 V45 H3 Z"/><path d="M14 4 H34 L38 27 H10 Z"/><path d="M20 34 L25 40 L22 45 M31 34 L28 40" stroke="#0008" stroke-width="2.5" fill="none"/>'+E,
+  gunslinger:S1+'<path d="M5 13 H35 V20 H23 L19 35 H10 L14 20 H5 Z"/><rect x="35" y="14" width="8" height="4"/><circle cx="26" cy="27" r="4" fill="#0006"/><path d="M34 42 H44 M39 37 V47" stroke="currentColor" stroke-width="3"/>'+E,
+  shadowmonk:S1+'<path d="M24 3 C34 3 38 13 36 21 L43 43 H5 L12 21 C10 13 14 3 24 3 Z"/><ellipse cx="24" cy="19" rx="6" ry="7" fill="#0008"/>'+E,
+  infernal:S1+'<path d="M6 3 C8 13 12 17 16 17 L24 13 L32 17 C36 17 40 13 42 3 C44 17 40 25 36 29 C36 39 30 45 24 45 C18 45 12 39 12 29 C8 25 4 17 6 3 Z"/><path d="M16 27 L22 30 M32 27 L26 30" stroke="#0008" stroke-width="3"/>'+E,
+  warmammoth:S1+'<path d="M7 22 C7 10 19 5 28 7 C38 9 43 17 43 25 V41 H37 V31 H31 V41 H25 V31 C19 31 15 29 13 27 C13 34 14 38 10 42 C5 36 5 28 7 22 Z"/><path d="M15 30 C11 40 19 45 23 38" stroke="currentColor" stroke-width="3" fill="none"/>'+E,
+  tidequeen:S1+'<path d="M8 22 L14 7 L20 17 L24 4 L28 17 L34 7 L40 22 Z"/><path d="M3 34 C9 26 15 26 19 34 C23 42 29 42 33 34 C37 26 43 26 45 30 V45 H3 Z"/>'+E,
+  skyfortress:S1+'<path d="M12 28 V11 H17 V15 H21 V11 H27 V15 H31 V11 H36 V28 Z"/><path d="M6 39 C1 39 1 30 8 30 C8 25 14 23 18 27 C20 23 28 23 30 27 C34 23 43 25 41 31 C47 31 47 39 41 39 Z"/>'+E,
+  phantomqueen:S1+'<path d="M10 45 V25 C10 15 16 11 24 11 C32 11 38 15 38 25 V45 L33 41 L29 45 L24 41 L19 45 L15 41 Z"/><path d="M14 11 L17 2 L21 7 L24 1 L27 7 L31 2 L34 11 Z"/><circle cx="19" cy="25" r="2.6" fill="#0008"/><circle cx="29" cy="25" r="2.6" fill="#0008"/>'+E,
+  infernolord:S1+'<path d="M24 2 C30 10 28 14 26 16 C32 14 34 8 34 5 C43 14 43 22 40 28 L44 45 H4 L8 28 C5 22 5 14 14 5 C14 8 16 14 22 16 C20 14 18 10 24 2 Z"/><path d="M15 34 H33" stroke="#0007" stroke-width="3"/>'+E,
+  marksman:S2+'<circle cx="24" cy="24" r="15"/><path d="M24 2 V14 M24 34 V46 M2 24 H14 M34 24 H46"/><circle cx="24" cy="24" r="3" fill="currentColor"/>'+E,
+  worldbreaker:S1+'<circle cx="24" cy="24" r="20"/><path d="M13 9 L22 20 L15 26 L26 34 L22 45 M31 5 L28 16 L37 22" stroke="#0009" stroke-width="3" fill="none"/>'+E,
+  eclipse:S1+'<path d="M24 2 A22 22 0 1 0 24 46 A22 22 0 1 0 24 2 Z M27 8 A16 16 0 1 1 27 40 A16 16 0 1 1 27 8 Z" fill-rule="evenodd"/><circle cx="27" cy="24" r="16" opacity=".25"/>'+E,
+  celestial:S1+'<circle cx="24" cy="26" r="10"/><path d="M24 2 L27 12 H21 Z M24 47 L21 38 H27 Z M1 26 L12 23 V29 Z M47 26 L36 29 V23 Z M7 9 L16 17 L13 20 Z M41 9 L35 20 L32 17 Z M7 43 L13 32 L16 35 Z M41 43 L32 35 L35 32 Z"/>'+E,
   ninja:S1+'<path d="M24 4 C35 4 42 12 42 24 C42 36 35 44 24 44 C13 44 6 36 6 24 C6 12 13 4 24 4 Z M8 19 H40 V29 H8 Z" fill-rule="evenodd"/><circle cx="18" cy="24" r="2.6"/><circle cx="30" cy="24" r="2.6"/><path d="M40 20 L47 14 L46 24 Z"/>'+E,
 };
 const NAMES=['Aldric','Brynn','Cedric','Dagny','Elric','Freya','Gareth','Hilde','Ivor','Juno','Kael','Lyra','Magnus','Nyx','Osric','Petra','Quill','Rowan','Sable','Tamsin','Ulric','Vesper','Wren','Xander','Yara','Zephyr','Bram','Cora','Dorian','Esme','Finn','Greta','Hale','Iris','Jory','Kestrel','Leif','Mira','Nolan','Orla'];
@@ -1280,7 +1380,7 @@ function renderMenu(){
   $('#menuMine').innerHTML=save.army.map(u=>miniUnit(u,'w')).join('');
   $('#menuBot').innerHTML=botArmy(save.level).map(u=>miniUnit(u,'b')).join('');
   const ds=dailyState();$('#menuDailyTitle').textContent=ds.can?`Day ${ds.day} reward is ready!`:'Come back tomorrow';
-  $('#menuDailySub').textContent=ds.can?`Claim ◆${DAILY[ds.day-1]}${ds.day===7?' and a free Rare Chest piece':''}. Keep your streak going!`:`Claimed today. Tomorrow: ◆${DAILY[ds.day%7]}.`;
+  $('#menuDailySub').textContent=ds.can?`Claim ${dailyLabel(ds.day-1,ds.streak)}. Keep your streak going!`:`Claimed today. Tomorrow: ${dailyLabel(ds.day%7,ds.streak+1)}.`;
   const ar=ACH.filter(achReady).length;$('#menuAchTitle').textContent=ar?`${ar} reward${ar>1?'s':''} to claim!`:`${ACH.filter(a=>a.fn()>=a.goal).length}/${ACH.length} Achievements`;
   const bb=botBuffs(save.level);
   $('#menuBattleSub').textContent+=bb.length?` This bot has army buffs: ${bb.map(k=>ABUFFS[k].name).join(', ')}.`:'';
@@ -1445,6 +1545,10 @@ function rulesHTML(){const R=(t,d)=>`<p><b>${t}:</b> ${d}</p>`;return `<div clas
 const opp=s=>s==='w'?'b':'w';
 // distance in king moves; understands 2x2 pieces (anchor = top-left square)
 const cheb=(a,b)=>{const ea=a.big?1:0,eb=b.big?1:0;return Math.max(Math.max(0,a.r-(b.r+eb),b.r-(a.r+ea)),Math.max(0,a.c-(b.c+eb),b.c-(a.c+ea)))};
+// Which enemy a Ninja landing on sq strikes: the most valuable visible adjacent one, preferring ones its Pierce can kill.
+function ninjaTarget(s,p,sq){let best=null,bs=-1;
+  for(const q of s.pieces)if(q.side!==p.side&&!q.inv&&cheb(q,sq)===1){const sc=TYPES[q.type].value+(q.shield>0&&has(q,'hardshield')?0:100);if(sc>bs){bs=sc;best=q}}
+  return best}
 const covers=(p,r,c)=>p.big?(r>=p.r&&r<=p.r+1&&c>=p.c&&c<=p.c+1):(p.r===r&&p.c===c);
 const has=(p,k)=>!!(TYPES[p.type][k]||(p.x&&p.x[k]));
 function at(s,r,c){return s.pieces.find(p=>covers(p,r,c))}
@@ -1485,9 +1589,10 @@ function movesFor(s,p,g=grid(s)){
   if(p.big)return bigMoves(s,p,g);
   const out=[],seen=new Set();
   const push=m=>{const k=(m.r*8+m.c)+(m.shoot?'s':'')+(m.kind||'');if(!seen.has(k)){seen.add(k);out.push(m)}};
-  // Ninja: teleport next to any visible enemy (listed first so a click on the square prefers the teleport)
+  // Ninja: teleport next to any visible enemy (listed first so a click on the square prefers the teleport), then it strikes
   if(has(p,'ninja'))for(const e of s.pieces)if(e.side!==p.side&&!e.inv){const ex=e.big?1:0;
-    for(let r=e.r-1;r<=e.r+1+ex;r++)for(let c=e.c-1;c<=e.c+1+ex;c++){if(r<0||r>7||c<0||c>7||g[r*8+c])continue;push({id:p.id,r,c,kind:'tp'})}}
+    for(let r=e.r-1;r<=e.r+1+ex;r++)for(let c=e.c-1;c<=e.c+1+ex;c++){if(r<0||r>7||c<0||c>7||g[r*8+c])continue;const t=ninjaTarget(s,p,{r,c});
+      push({id:p.id,r,c,kind:'tp',val:t?TYPES[t.type].value*.9:0})}}
   for(const pt of patsOf(p,g)){
     const mode=pt.mode||'both';
     for(const [dr,dc] of pt.d){
@@ -1498,14 +1603,14 @@ function movesFor(s,p,g=grid(s)){
       if(mode==='hop'){let screen=false;
         for(let k=1;k<8;k++){const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
           const q=g[r*8+c];if(!q)continue;if(!screen){screen=true;continue}
-          if(q.side!==p.side&&!q.inv){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(pt.stay)m.shoot=true;push(m)}break}
+          if(q.side!==p.side&&!q.inv&&!(pt.stay&&has(q,'burrow'))){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(pt.stay)m.shoot=true;push(m)}break}
         continue}
       const path=[];
       for(let k=1;k<=pt.n;k++){
         const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;
         const q=g[r*8+c];
         if(q){
-          if(q.side!==p.side&&mode!=='move'&&!q.inv){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(mode==='shoot')m.shoot=true;if(path.length)m.path=path.slice();push(m)}
+          if(q.side!==p.side&&mode!=='move'&&!q.inv&&!(mode==='shoot'&&has(q,'burrow'))){const m={id:p.id,r,c,cap:true,val:TYPES[q.type].value};if(mode==='shoot')m.shoot=true;if(path.length)m.path=path.slice();push(m)}
           if(pt.ghost)continue;
           if(pt.trample&&q.side!==p.side&&!q.inv){path.push([r,c]);continue}
           break}
@@ -1529,21 +1634,32 @@ function allMoves(s,side){
 function clone(s){return{pieces:s.pieces.map(p=>({...p})),turn:s.turn,since:s.since,nid:s.nid||0}}
 function homeSpot(s,t){const cand=[];for(let c=0;c<8;c++)cand.push({r:t.hr,c});cand.sort((a,b)=>Math.abs(a.c-t.hc)-Math.abs(b.c-t.hc));return cand.find(q=>!at(s,q.r,q.c))}
 function hit(s,t,pierce){
-  if(t.shield>0&&(!pierce||has(t,'hardshield'))){t.shield--;return 'shield'}
+  if(t.shield>0&&(!pierce||(has(t,'hardshield')&&pierce!==2))){t.shield--;return 'shield'}
   if(has(t,'rebirth')&&!t.reborn&&!t.big){const sp=homeSpot(s,t);if(sp){t.reborn=true;t.r=sp.r;t.c=sp.c;t.frozen=false;return 'reborn'}}
   s.pieces=s.pieces.filter(x=>x!==t);
-  if(TYPES[t.type].split){const g=grid(s);let n=2;for(const [dr,dc] of ALL8){if(!n)break;const r=t.r+dr,c=t.c+dc;if(r<0||r>7||c<0||c>7||g[r*8+c])continue;g[r*8+c]=spawn(s,t,'slimeling',r,c);n--}}
+  const sp=TYPES[t.type].split?'slimeling':TYPES[t.type].hellgate?'imp':null;
+  if(sp){const g=grid(s);let n=2;for(const [dr,dc] of ALL8){if(!n)break;const r=t.r+dr,c=t.c+dc;if(r<0||r>7||c<0||c>7||g[r*8+c])continue;g[r*8+c]=spawn(s,t,sp,r,c);n--}}
   return 'capture';
 }
 function endTurn(s,side){for(const q of s.pieces)if(q.side===side){if(q.frozen){q.frozen=false;q.immune=true}else q.immune=false}else if(q.inv)q.inv=false}
 function applyMove(s,m){
-  const side=s.turn,ev=[];
+  const side=s.turn,ev=[];let haunt=0;
   if(m.pass){endTurn(s,side);s.since++;s.turn=opp(side);return{ev,pass:true}}
   const p=s.pieces.find(x=>x.id===m.id),T=TYPES[p.type],fr=p.r,fc=p.c;
   const alive=q=>s.pieces.includes(q);
   const plain=t=>{if(!alive(t))return;const r=t.r,c=t.c;ev.push({k:hit(s,t,false),t,r,c})};
   const strike=t=>{
-    if(!alive(t))return null;const r=t.r,c=t.c;const k=hit(s,t,has(p,'pierce'));ev.push({k,t,r,c});
+    if(!alive(t))return null;const r=t.r,c=t.c;const k=hit(s,t,has(p,'godbreak')?2:has(p,'pierce'));ev.push({k,t,r,c});
+    if(k==='capture'&&t.side!==side&&alive(p)){
+      if(TYPES[p.type].grow){p.kills=(p.kills||0)+1;if(p.kills>=2){p.type=TYPES[p.type].grow;ev.push({k:'shift',t:p,r:p.r,c:p.c})}}
+      if(has(p,'haunt'))haunt++;
+      if(has(p,'combust')){const near=s.pieces.filter(q=>q.side===t.side&&!q.inv&&cheb(q,{r,c})<=1);if(near.length){ev.push({k:'combust',n:near.length,r,c});near.forEach(plain)}}
+    }
+    if(k==='shield'&&t.side!==side){
+      if(has(t,'retaliate')&&alive(p)){ev.push({k:'retaliate',t,r:t.r,c:t.c});plain(p)}
+      if(has(p,'steal')&&alive(p)&&(p.shield||0)<2){p.shield=(p.shield||0)+1;ev.push({k:'steal',t:p,r:p.r,c:p.c})}
+      if(has(t,'bulwark')){let n=0;for(const q of s.pieces)if(q.side===t.side&&q!==t&&cheb(q,t)===1&&!(q.shield>0)){q.shield=1;n++}if(n)ev.push({k:'mend',n,r:t.r,c:t.c})}
+    }
     if(k==='capture'){
       if(has(p,'leech')&&alive(p)&&p.shield<3){p.shield++;ev.push({k:'leech',t:p,r:p.r,c:p.c})}
       if(has(t,'burst')){ev.push({k:'burst',t,r,c});for(const q of s.pieces.slice())if(q.side!==t.side&&Math.max(Math.abs(q.r-r),Math.abs(q.c-c))<=1)plain(q)}
@@ -1566,14 +1682,24 @@ function applyMove(s,m){
     if(t&&t.side!==side&&m.shoot&&has(t,'reflect')){ev.push({k:'reflect',t,r:t.r,c:t.c});plain(p)}
     else if(t&&t.side!==side&&has(p,'charm')&&TYPES[t.type].tier<=2&&!t.big){t.side=side;t.frozen=false;t.inv=false;ev.push({k:'charm',t,r:t.r,c:t.c})}
     else if(t&&t.side!==side){
-      const k=done.has(t)?'shield':strike(t);
+      let k=done.has(t)?'shield':strike(t);
+      const dr=Math.sign(m.r-fr),dc=Math.sign(m.c-fc),inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+      if(m.shoot&&has(p,'doubletap')&&alive(t)&&alive(p)){ev.push({k:'doubletap',t,r:t.r,c:t.c});k=strike(t)}
+      if(m.shoot&&has(p,'chain')&&alive(p)){const q=s.pieces.find(q=>q!==t&&q.side!==side&&!q.inv&&cheb(q,{r:m.r,c:m.c})===1);if(q){ev.push({k:'chain',t:q,r:q.r,c:q.c});strike(q)}}
+      if(m.shoot&&has(p,'beam')&&alive(p)){let n=0;for(let r=m.r+dr,c=m.c+dc;inb(r,c);r+=dr,c+=dc){const q=at(s,r,c);if(q&&q.side!==side&&!q.inv){if(!n)ev.push({k:'beam',r,c});n++;strike(q)}}}
+      if(!m.shoot&&k==='capture'&&has(p,'fireline')&&alive(p)&&inb(m.r+dr,m.c+dc)){const q=at(s,m.r+dr,m.c+dc);if(q&&q.side!==side&&!q.inv){ev.push({k:'fireline',t:q,r:q.r,c:q.c});strike(q)}}
+      if(k==='shield'&&has(p,'knock')&&alive(t)&&!t.big&&!has(t,'ward')){let n=0;for(let i=0;i<2;i++){const r=t.r+dr,c=t.c+dc;if(!inb(r,c)||at(s,r,c))break;t.r=r;t.c=c;n++}if(n)ev.push({k:'knock',t,r:t.r,c:t.c})}
       if(has(p,'splash')||T.explode)for(const q of s.pieces.slice())if(q!==t&&q.side!==side&&!q.inv&&cheb(q,m)<=1)strike(q);
       if(T.explode){if(alive(p)){ev.push({k:'boom',t:p,r:p.r,c:p.c});s.pieces=s.pieces.filter(x=>x!==p)}}
-      else if(!m.shoot&&k!=='shield'&&alive(p)&&!at(s,m.r,m.c)){p.r=m.r;p.c=m.c}
+      else if(!m.shoot&&k!=='shield'&&alive(p)&&!at(s,m.r,m.c)){p.r=m.r;p.c=m.c;
+        if(k==='capture'&&has(p,'momentum')&&inb(p.r+dr,p.c+dc)){const r=p.r+dr,c=p.c+dc,q=at(s,r,c);ev.push({k:'momentum',t:p,r,c});
+          if(q&&q.side!==side&&!q.inv)strike(q);if(alive(p)&&!at(s,r,c)){p.r=r;p.c=c}}
+        else if(k==='capture'&&has(p,'hitrun')&&!at(s,fr,fc)){p.r=fr;p.c=fc;ev.push({k:'hitrun',t:p,r:fr,c:fc})}}
       const N=TYPES[t.type];
       if(k==='capture'&&!m.shoot&&has(p,'transform')&&alive(p)&&N.tier<7&&!N.token&&!N.big&&t.type!==p.type){p.type=t.type;ev.push({k:'shift',t:p,r:p.r,c:p.c})}
     }else if(!t&&alive(p)){p.r=m.r;p.c=m.c}
-    if(m.kind==='tp'&&alive(p)){p.inv=true;ev.push({k:'vanish',t:p,r:p.r,c:p.c})}
+    if(m.kind==='tp'&&alive(p)){p.inv=true;ev.push({k:'vanish',t:p,r:p.r,c:p.c});
+      const tg=ninjaTarget(s,p,p);if(tg){ev.push({k:'ambush',t:tg,r:tg.r,c:tg.c});strike(tg)}}
     if(has(p,'ninja')&&alive(p)&&!p.big&&ev.some(e=>e.k==='capture'&&e.t.side!==side)){
       // Kill reward: blink back beside a friendly piece, picking the square farthest from enemies.
       const foes=s.pieces.filter(q=>q.side!==side);let best=null,bd=-1;
@@ -1583,8 +1709,11 @@ function applyMove(s,m){
       if(best){const r0=p.r,c0=p.c;p.r=best.r;p.c=best.c;ev.push({k:'blinkback',t:p,r:p.r,c:p.c,fr:r0,fc:c0})}
     }
   }
+  for(let i=0;i<haunt&&alive(p);i++){let sq=!at(s,fr,fc)?{r:fr,c:fc}:null;if(!sq)for(const [dr,dc] of ALL8){const r=p.r+dr,c=p.c+dc;if(r>=0&&r<8&&c>=0&&c<8&&!at(s,r,c)){sq={r,c};break}}
+    if(sq){const q=spawn(s,p,'spirit',sq.r,sq.c);ev.push({k:'raise',t:q,r:sq.r,c:sq.c})}}
   const moved=alive(p)&&(p.r!==fr||p.c!==fc)&&m.kind!=='swap';
   if(moved&&has(p,'clone')&&!at(s,fr,fc)){const q=spawn(s,p,p.type,fr,fc);q.shield=p.shield;q.x=p.x;ev.push({k:'clone',t:q,r:fr,c:fc})}
+  if(moved&&TYPES[p.type].summon){p.sm=(p.sm||0)+1;if(p.sm>=3&&!at(s,fr,fc)){p.sm=0;const q=spawn(s,p,TYPES[p.type].summon,fr,fc);ev.push({k:'summon',t:q,r:fr,c:fc})}}
   if(moved&&has(p,'spawn')){p.sp=(p.sp||0)+1;if(p.sp>=2&&!at(s,fr,fc)){p.sp=0;const q=spawn(s,p,'sapling',fr,fc);ev.push({k:'sprout',t:q,r:fr,c:fc})}}
   endTurn(s,side);
   if(alive(p)){
@@ -1592,11 +1721,33 @@ function applyMove(s,m){
     const mg=TYPES[p.type].magnet;
     if(mg&&!p.big){let n=0;for(const [dr,dc] of ALL8)for(let k=1;k<=mg;k++){const r=p.r+dr*k,c=p.c+dc*k;if(r<0||r>7||c<0||c>7)break;const q=at(s,r,c);if(!q)continue;
         if(k>=2&&q.side!==side&&!q.big&&!q.inv){q.r-=dr;q.c-=dc;n++}break}if(n)ev.push({k:'magnet',n,r:p.r,c:p.c})}
-    if(has(p,'shatter')){let n=0;for(const q of s.pieces)if(q.side!==side&&!q.inv&&q.shield>0&&!has(q,'hardshield')&&cheb(q,p)<=2){q.shield--;n++}if(n)ev.push({k:'shatter',n,r:p.r,c:p.c})}
+    const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+    if(m.shoot&&has(p,'focus')&&!(p.shield>0)){p.shield=1;ev.push({k:'focus',t:p,r:p.r,c:p.c})}
+    if(moved&&has(p,'vortex')&&!p.big){const ring=[[-1,0],[-1,1],[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1]];let n=0;
+      const foes=ring.map(([dr,dc])=>at(s,p.r+dr,p.c+dc)).map(q=>q&&q.side!==side&&!q.big&&!q.inv&&!has(q,'ward')?q:null);
+      for(let i=7;i>=0;i--){const q=foes[i];if(!q)continue;const [dr,dc]=ring[(i+1)%8],r=p.r+dr,c=p.c+dc;if(inb(r,c)&&!at(s,r,c)){q.r=r;q.c=c;n++}}
+      if(n)ev.push({k:'vortex',n,r:p.r,c:p.c})}
+    if(moved&&has(p,'fissure')){const hits=[];for(const [dr,dc] of ORTH)for(let k=1;k<=3;k++){const r=p.r+dr*k,c=p.c+dc*k;if(!inb(r,c))break;const q=at(s,r,c);if(!q)continue;if(q.side!==side&&!q.inv)hits.push(q);break}
+      if(hits.length){ev.push({k:'fissure',n:hits.length,r:p.r,c:p.c});for(const q of hits){if(!alive(p))break;strike(q)}}}
+    if(moved&&!m.shoot&&has(p,'hipfire')){let best=null,bd=9;for(const [dr,dc] of ALL8)for(let k=1;k<=3;k++){const r=p.r+dr*k,c=p.c+dc*k;if(!inb(r,c))break;const q=at(s,r,c);if(!q)continue;if(q.side!==side&&!q.inv&&!has(q,'burrow')&&k<bd){bd=k;best=q}break}
+      if(best){ev.push({k:'hipfire',t:best,r:best.r,c:best.c});strike(best)}}
+    if(moved&&has(p,'tsunami')&&!p.big){let n=0;for(const [dr,dc] of ORTH){const line=[];for(let k=1;k<8;k++){const r=p.r+dr*k,c=p.c+dc*k;if(!inb(r,c))break;const q=at(s,r,c);if(q)line.push(q)}
+        for(const q of line.reverse())if(q.side!==side&&!q.big&&!q.inv&&!has(q,'ward')){const r=q.r+dr,c=q.c+dc;if(inb(r,c)&&!at(s,r,c)){q.r=r;q.c=c;n++}}}
+      if(n)ev.push({k:'tsunami',n,r:p.r,c:p.c})}
+    if(moved&&has(p,'airraid')){let best=null,bs=-1;for(const q of s.pieces)if(q.side!==side&&!q.inv&&cheb(q,p)<=3){const sc=(q.shield||0)*100+TYPES[q.type].value;if(sc>bs){bs=sc;best=q}}
+      if(best){ev.push({k:'airraid',t:best,r:best.r,c:best.c});strike(best)}}
+    if(moved&&has(p,'erupt')){p.er=(p.er||0)+1;if(p.er>=3){p.er=0;const hs=s.pieces.filter(q=>q.side!==side&&!q.inv&&cheb(q,p)<=2);ev.push({k:'erupt',n:hs.length,r:p.r,c:p.c});for(const q of hs){if(!alive(p))break;strike(q)}}}
+    if(moved&&has(p,'eclipse')){p.ec=(p.ec||0)+1;if(p.ec>=4){p.ec=0;let n=0;for(const q of s.pieces)if(q.side!==side&&!q.immune&&!q.frozen&&!has(q,'ward')){q.frozen=true;n++}if(n)ev.push({k:'freeze',n,r:p.r,c:p.c})}}
+  }
+  if(alive(p)){
+    if(moved&&has(p,'stomp')){const ns=s.pieces.filter(q=>q.side!==side&&!q.inv&&cheb(q,p)===1);if(ns.length){ev.push({k:'stomp',n:ns.length,r:p.r,c:p.c});for(const q of ns){if(!alive(p))break;strike(q)}}}
+    if(alive(p)&&has(p,'shatter')){let n=0;for(const q of s.pieces)if(q.side!==side&&!q.inv&&q.shield>0&&!has(q,'hardshield')&&cheb(q,p)<=2){q.shield--;n++}if(n)ev.push({k:'shatter',n,r:p.r,c:p.c})}
     if(has(p,'freeze')){let n=0;for(const q of s.pieces)if(q.side!==side&&!q.inv&&cheb(q,p)<=1&&!q.immune&&!q.frozen&&!has(q,'ward')){q.frozen=true;n++}if(n)ev.push({k:'freeze',n,r:p.r,c:p.c})}
     if(has(p,'mend')){let n=0;for(const q of s.pieces)if(q.side===side&&q!==p&&cheb(q,p)<=1&&!(q.shield>0)){q.shield=1;n++}if(n)ev.push({k:'mend',n,r:p.r,c:p.c})}
     if(has(p,'regen')){p.rg=(p.rg||0)+1;if(p.rg>=3){p.rg=0;if(!(p.shield>0)){p.shield=1;ev.push({k:'regen',t:p,r:p.r,c:p.c})}}}
   }
+  if(moved&&alive(p)&&!p.inv)for(const q of s.pieces.slice())if(q.side!==side&&has(q,'overwatch')&&!q.frozen&&alive(q)&&alive(p)&&cheb(q,p)===1){ev.push({k:'overwatch',t:q,r:p.r,c:p.c});ev.push({k:hit(s,p,false),t:p,r:p.r,c:p.c})}
+  for(const q of s.pieces)if(q.side===side&&q.inv&&s.pieces.some(f=>f.side!==side&&has(f,'flare')&&cheb(f,q)<=2)){q.inv=false;ev.push({k:'flare',t:q,r:q.r,c:q.c})}
   s.since=ev.some(e=>e.k==='capture'||e.k==='shield'||e.k==='reborn'||e.k==='boom'||e.k==='charm'||e.k==='shatter')?0:s.since+1;
   s.turn=opp(side);
   return{ev,p};
@@ -1751,24 +1902,31 @@ function startBalanced(){
 }
 
 /* ---- Daily rewards ---- */
-const DAILY=[10,15,20,25,35,50,80];
+// Each day: coins (boosted by the weekly streak bonus) and, on even days and day 7, a free chest piece.
+const DAILY=[{c:25},{c:40,box:'common'},{c:60},{c:80,box:'rare'},{c:110},{c:150,box:'epic'},{c:250,box:'legendary'}];
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function dailyState(){const d=save.daily||{last:'',streak:0},today=dayKey(),yest=dayKey(new Date(Date.now()-864e5));
   if(d.last===today)return{can:false,day:((d.streak-1)%7)+1,streak:d.streak};
   const streak=d.last===yest?d.streak+1:1;return{can:true,day:((streak-1)%7)+1,streak}}
+const weekBonus=streak=>Math.min(1,.2*Math.floor((streak-1)/7));
+const dailyCoins=(i,streak)=>Math.round(DAILY[i].c*(1+weekBonus(streak)));
+const dailyLabel=(i,streak)=>`◆${dailyCoins(i,streak)}${DAILY[i].box?' + '+BOXES[DAILY[i].box].name:''}`;
 function openDaily(msg){
-  const st=dailyState();
-  const tiles=DAILY.map((v,i)=>{const n=i+1,done=n<st.day||(n===st.day&&!st.can),today=n===st.day&&st.can;
-    return `<div class="day ${done?'done':''} ${today?'today':''}">Day ${n}<span class="dg">${done?'✅':n===7?'👑':'🎁'}</span><b>◆${v}</b>${n===7?'<span style="font-size:10px">+ Rare Chest</span>':''}</div>`}).join('');
+  const st=dailyState(),wb=weekBonus(st.can?st.streak:st.streak+1);
+  const tiles=DAILY.map((d,i)=>{const n=i+1,done=n<st.day||(n===st.day&&!st.can),today=n===st.day&&st.can,B=d.box&&BOXES[d.box];
+    return `<div class="day ${done?'done':''} ${today?'today':''}">Day ${n}<span class="dg">${done?'✅':B?`<span class="dchest">${chestSVG(B.color)}</span>`:'🎁'}</span><b>◆${Math.round(d.c*(1+wb))}</b>${B?`<span style="font-size:10px;color:${B.color}">+ ${B.name}</span>`:''}</div>`}).join('');
   openModal(`<h2>🎁 Daily Reward</h2><p class="lead">${msg||(st.can?`Day ${st.day} of your streak is ready to claim!`:`You already claimed today's reward. Come back tomorrow for Day ${st.day%7+1}.`)} Missing a day resets your streak.</p>
-    <div class="daygrid">${tiles}</div><p class="desc" style="color:var(--muted)">Current streak: <b style="color:var(--text)">${st.can?st.streak-1:st.streak}</b> day(s) · Best: ${save.stats.bestStreak||0}</p>
-    <div class="btns">${st.can?`<button class="btn primary" onclick="claimDaily()">Claim ◆${DAILY[st.day-1]}${st.day===7?' + Rare Chest':''}</button>`:''}<button class="btn" onclick="closeModal()">Close</button></div>`);
+    <div class="daygrid">${tiles}</div>
+    <p class="desc" style="color:var(--muted)">🔥 Weekly bonus: every full week of streak adds <b style="color:var(--text)">+20%</b> coins (up to +100%). Yours: <b style="color:var(--gold)">+${Math.round(wb*100)}%</b> · 🍀 Every claim has a 1 in 5 chance to be a <b style="color:var(--text)">Lucky Day</b> with double coins.</p>
+    <p class="desc" style="color:var(--muted)">Current streak: <b style="color:var(--text)">${st.can?st.streak-1:st.streak}</b> day(s) · Best: ${save.stats.bestStreak||0}</p>
+    <div class="btns">${st.can?`<button class="btn primary" onclick="claimDaily()">Claim ${dailyLabel(st.day-1,st.streak)}</button>`:''}<button class="btn" onclick="closeModal()">Close</button></div>`);
 }
 function claimDaily(){
   const st=dailyState();if(!st.can)return;
   save.daily={last:dayKey(),streak:st.streak};save.stats.bestStreak=Math.max(save.stats.bestStreak||0,st.streak);
-  const v=DAILY[st.day-1];save.coins+=v;let extra='';
-  if(st.day===7){if(save.army.length<maxArmy()){const u=rollBox('rare');save.army.push(u);extra=` Your Rare Chest held <b>${esc(u.name)} the ${TYPES[u.type].name}</b>!`}else{save.coins+=25;extra=' Your army was full, so the Rare Chest became +◆25.'}}
+  const D=DAILY[st.day-1],lucky=Math.random()<.2;let v=dailyCoins(st.day-1,st.streak)*(lucky?2:1);save.coins+=v;let extra=lucky?' 🍀 <b>Lucky Day!</b> Your coins were doubled!':'';
+  if(D.box){const B=BOXES[D.box];if(save.army.length<maxArmy()){const u=rollBox(D.box);save.army.push(u);extra+=` Your ${B.name} held <b>${esc(u.name)} the ${TYPES[u.type].name}</b> (${ROMAN[TYPES[u.type].tier]==='OWNER'?'Owner':'Tier '+ROMAN[TYPES[u.type].tier]})!`}
+    else{save.coins+=B.cost;v+=B.cost;extra+=` Your army was full, so the ${B.name} became +◆${B.cost}.`}}
   persist();SFX.win();if($('#menu').classList.contains('active'))renderMenu();
   openDaily(`Claimed <b style="color:var(--gold)">◆${v}</b>!${extra}`);
 }
@@ -1898,7 +2056,32 @@ function makeMove(m,remote){
     else if(e.k==='regen'){addLog(`♻ ${nm} regenerates a shield`,'s');sounds.add('mend');fx.push([e.r,e.c,'♻ +Shield']);vis.push(()=>rise(e.r,e.c,'#5cb8ff',hitDelay+80))}
     else if(e.k==='clone'){addLog(`🐴 ${nm} leaves a copy of itself behind!`,'s');sounds.add('swap');fx.push([e.r,e.c,'🐴 Copy!']);vis.push(()=>sparks(e.r,e.c,'#ffc94d',hitDelay,10))}
     else if(e.k==='vanish'){if(e.t.side===G.my){addLog(`🥷 ${nm} vanishes. The enemy can't see it!`,'s');vis.push(()=>sparks(e.r,e.c,'#b07cff',0,14))}sounds.add('swap')}
-    else if(e.k==='blinkback'){addLog(`🥷 ${nm} blinks back to its allies at ${sqName(e.r,e.c)}`,'s');sounds.add('swap');fx.push([e.r,e.c,'🥷 Blink!']);vis.push(()=>{sparks(e.fr,e.fc,'#b07cff',hitDelay,12);sparks(e.r,e.c,'#b07cff',hitDelay+120,14)})}
+    else if(e.k==='ambush'){addLog(`🗡 The Ninja strikes ${nm} from the shadows!`,'x');sounds.add('shoot');vis.push(()=>sparks(e.r,e.c,'#b07cff',60,10))}
+    else if(e.k==='combust'){addLog(`🔥 The fallen piece combusts, scorching ${e.n} of its allies!`,'x');sounds.add('boom');fx.push([e.r,e.c,'🔥 Combust!']);vis.push(()=>explode(e.r,e.c,hitDelay+120,'#ff8a3c'))}
+    else if(e.k==='retaliate'){addLog(`🦔 ${nm} spikes back at its attacker!`,'x');sounds.add('thorns');fx.push([e.r,e.c,'🦔 Spike!']);vis.push(()=>sparks(e.r,e.c,'#7bd96a',hitDelay+150))}
+    else if(e.k==='steal'){addLog(`💰 ${nm} steals a shield!`,'s');sounds.add('leech');fx.push([e.r,e.c,'💰 Stolen!']);vis.push(()=>rise(e.r,e.c,'#ffc94d',hitDelay+150))}
+    else if(e.k==='doubletap'){addLog(`🔫 Second shot at ${nm}!`,'');sounds.add('shoot');vis.push(()=>sparks(e.r,e.c,'#ffd98a',hitDelay+120,8))}
+    else if(e.k==='chain'){addLog(`⚡ Lightning chains to ${nm}!`,'x');sounds.add('shoot');fx.push([e.r,e.c,'⚡ Chain!']);vis.push(()=>sparks(e.r,e.c,'#9fd8ff',hitDelay+140,14))}
+    else if(e.k==='beam'){addLog(`🎯 The shot tears straight through the line!`,'x');sounds.add('shoot');vis.push(()=>sparks(e.r,e.c,'#fff1a8',hitDelay+120,12))}
+    else if(e.k==='fireline'){addLog(`🔥 Flames carry on into ${nm}!`,'x');sounds.add('burst');fx.push([e.r,e.c,'🔥 Trail!']);vis.push(()=>sparks(e.r,e.c,'#ff8a3c',hitDelay+140,14))}
+    else if(e.k==='knock'){addLog(`🐗 ${nm} is knocked back!`,'s');sounds.add('swap');fx.push([e.r,e.c,'🐗 Knockback']);vis.push(()=>sparks(e.r,e.c,'#d9a35c',hitDelay+100))}
+    else if(e.k==='momentum'){addLog(`🦣 ${nm} keeps charging!`,'s');sounds.add('boom');vis.push(()=>sparks(e.r,e.c,'#d9a35c',hitDelay+120,14))}
+    else if(e.k==='hitrun'){addLog(`🥋 ${nm} springs back to safety`,'s');sounds.add('swap');vis.push(()=>sparks(e.r,e.c,'#b07cff',hitDelay+120,10))}
+    else if(e.k==='raise'){addLog(`👻 The fallen enemy rises again as ${nm}, now on your side!`,'s');sounds.add('reborn');fx.push([e.r,e.c,'👻 Haunted!']);vis.push(()=>rise(e.r,e.c,'#c7cfff',hitDelay+200))}
+    else if(e.k==='summon'){addLog(`📯 ${nm} answers the call to arms!`,'s');sounds.add('mend');fx.push([e.r,e.c,'📯 Summoned']);vis.push(()=>rise(e.r,e.c,'#ffd98a',hitDelay))}
+    else if(e.k==='focus'){addLog(`✨ ${nm} focuses and gains a shield`,'s');sounds.add('mend');fx.push([e.r,e.c,'✨ +Shield']);vis.push(()=>rise(e.r,e.c,'#5cb8ff',hitDelay+200))}
+    else if(e.k==='vortex'){addLog(`🌀 ${e.n} enem${e.n>1?'ies are':'y is'} spun around the whirlpool`,'s');sounds.add('swap');fx.push([e.r,e.c,'🌀 Whirl!']);vis.push(()=>sparks(e.r,e.c,'#5cc8e8',hitDelay,18))}
+    else if(e.k==='fissure'){addLog(`🪨 Fissures crack open toward ${e.n} enem${e.n>1?'ies':'y'}!`,'x');sounds.add('boom');fx.push([e.r,e.c,'🪨 Quake!']);vis.push(()=>sparks(e.r,e.c,'#b08850',hitDelay,20))}
+    else if(e.k==='hipfire'){addLog(`🔫 Hip fire at ${nm}!`,'x');sounds.add('shoot');vis.push(()=>sparks(e.r,e.c,'#ffd98a',hitDelay+80,10))}
+    else if(e.k==='tsunami'){addLog(`🌊 A tsunami washes ${e.n} enem${e.n>1?'ies':'y'} away`,'s');sounds.add('swap');fx.push([e.r,e.c,'🌊 Tsunami!']);vis.push(()=>sparks(e.r,e.c,'#5cb8ff',hitDelay,22))}
+    else if(e.k==='airraid'){addLog(`💣 Air raid on ${nm}!`,'x');sounds.add('boom');fx.push([e.r,e.c,'💣 Air Raid']);vis.push(()=>explode(e.r,e.c,hitDelay+100,'#ffd98a'))}
+    else if(e.k==='erupt'){addLog(`🌋 ERUPTION! ${e.n} enem${e.n===1?'y is':'ies are'} caught in the blast`,'x');sounds.add('boom');fx.push([e.r,e.c,'🌋 Erupt!']);vis.push(()=>explode(e.r,e.c,hitDelay,'#ff6b3c'))}
+    else if(e.k==='overwatch'){addLog(`🎯 ${nm} fires on overwatch!`,'x');sounds.add('shoot');fx.push([e.r,e.c,'🎯 Overwatch']);vis.push(()=>sparks(e.r,e.c,'#ffd98a',hitDelay+120,10))}
+    else if(e.k==='flare'){addLog(`✨ ${nm} is lit up by a Firefly and can't hide!`,'s');sounds.add('mend');vis.push(()=>sparks(e.r,e.c,'#fff1a8',hitDelay,12))}
+    else if(e.k==='stomp'){addLog(`💥 Ground Pound hits ${e.n} adjacent enem${e.n>1?'ies':'y'}`,'x');sounds.add('boom');fx.push([e.r,e.c,'💥 Pound!']);vis.push(()=>sparks(e.r,e.c,'#d9a35c',hitDelay,18))}
+    else if(e.k==='blinkback'){const mine=e.t.side===G.my;sounds.add('swap');vis.push(()=>sparks(e.fr,e.fc,'#b07cff',hitDelay,12));
+      if(mine||!e.t.inv){addLog(`🥷 ${nm} blinks back to its allies at ${sqName(e.r,e.c)}`,'s');fx.push([e.r,e.c,'🥷 Blink!']);vis.push(()=>sparks(e.r,e.c,'#b07cff',hitDelay+120,14))}
+      else addLog(`🥷 ${nm} blinks back into the shadows…`,'s')}
     else if(e.k==='hook'){addLog(`🪝 ${nm} is hooked and dragged in`,'s');sounds.add('leech');fx.push([e.r,e.c,'🪝 Hooked']);vis.push(()=>sparks(e.r,e.c,'#c7cfdc',hitDelay))}
     else if(e.k==='push'){addLog(`💨 ${e.n} enem${e.n>1?'ies are':'y is'} blown back`,'s');sounds.add('swap');fx.push([e.r,e.c,'💨 Gust!']);vis.push(()=>sparks(e.r,e.c,'#bfe8ff',hitDelay,16))}
     else if(e.k==='magnet'){addLog(`🧲 ${e.n} enem${e.n>1?'ies are':'y is'} pulled closer`,'s');sounds.add('leech');fx.push([e.r,e.c,'🧲 Pull!']);vis.push(()=>sparks(e.r,e.c,'#ff5a6e',hitDelay,16))}
