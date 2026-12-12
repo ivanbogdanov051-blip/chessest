@@ -895,7 +895,7 @@ const TYPES={
     move:'Moves 1 square in any direction.',ability:'Through-Shot: shoots any distance in any direction, ignoring shields, and the bullet carries on through the target to hit EVERY enemy further along the line.',up:['eclipse','celestial']},
 
   worldbreaker:{name:'World Breaker',tier:6,value:20,shield:2,godbreak:true,shatter:true,pat:[{d:ALL8,n:7},{d:TWO,n:1,leap:true}],
-    move:'Slides any distance in any direction, or jumps exactly 2 squares in any direction.',ability:'Godbreaker: its attacks pierce every shield, even ones that can\'t be pierced (like the Titan Golem\'s). Starts with 2 shields, and after moving strips a shield from every enemy within 2 squares.',up:[]},
+    move:'Slides any distance in any direction, or jumps exactly 2 squares in any direction.',ability:'Godbreaker: its attacks ignore shields, even next to an Aegis Knight, and break 3 of the Titan Golem\'s unpierceable shields at once. Starts with 2 shields, and after moving strips a shield from every enemy within 2 squares.',up:[]},
   eclipse:{name:'Eclipse',tier:6,value:19.5,eclipse:true,pierce:true,pat:[{d:ALL8,n:7,ghost:true}],
     move:'Glides any distance in any direction, through pieces.',ability:'Totality: its attacks ignore shields. Every 4th move the sun goes dark and EVERY enemy on the board is frozen.',up:[]},
   celestial:{name:'Celestial Sovereign',tier:6,value:20,shield:2,mend:true,ward:true,swap:{who:'ally',r:7},pat:[{d:ALL8,n:7},{d:KN,n:1,leap:true}],
@@ -933,7 +933,7 @@ const TYPES={
   sharpshooter:{name:'Sharpshooter',tier:3,value:4.3,aim:true,pat:[{d:ORTH,n:1},{d:ALL8,n:5,mode:'shoot'}],
     move:'Moves 1 square straight.',ability:'Steady Aim: shoots up to 5 squares in any direction. If its previous move was also a shot, this shot ignores shields.',up:['midas','chronoknight']},
   executioner:{name:'Executioner',tier:3,value:4.4,execute:true,pat:[{d:ALL8,n:2}],
-    move:'Moves 1 or 2 squares in any direction.',ability:'Execution: destroys frozen or poisoned enemies outright, through every shield, even unpierceable ones.',up:['gravelord','plaguedoctor']},
+    move:'Moves 1 or 2 squares in any direction.',ability:'Execution: destroys frozen or poisoned enemies outright, through their shields. Against unpierceable shields it breaks 3 at once.',up:['gravelord','plaguedoctor']},
   illusionist:{name:'Illusionist',tier:3,value:4.2,evade:true,pat:[{d:ALL8,n:2},{d:KN,n:1,leap:true}],
     move:'Moves 1 or 2 squares in any direction, or jumps in an L-shape.',ability:'Displacement: when attacked, it vanishes and reappears next to an ally, taking no damage. Then it needs 3 of its own moves to recharge.',up:['specter','chronoknight']},
   aegisknight:{name:'Aegis Knight',tier:3,value:4.3,shield:1,aegis:true,pat:[{d:ORTH,n:2},{d:DIAG,n:1}],
@@ -984,12 +984,12 @@ const TYPES={
     move:'Moves 1 square in any direction.',ability:'Swarm: hatched by a Hive Queen. Cannot be recruited.',up:[]},
 
   /* ================= OWNER TIER ================= */
-  trojan:{name:'Trojan Pawn',tier:7,value:6,shield:1,clone:true,noUp:true,unique:true,pat:[{d:ALL8,n:2}],
-    move:'Moves 1 or 2 squares in any direction.',ability:'Wooden Horse: starts with a shield. Every time it moves, it leaves a copy of itself on the square it left, and every copy does the same. You can only own one. Cannot be upgraded.',up:[]},
-  titangolem:{name:'Titan Golem',tier:7,value:15,big:true,shield:5,hardshield:true,noUp:true,pat:[{d:TWO_O,n:1,leap:true},{d:DIAG,n:2}],
-    move:'Takes up 4 squares (2×2). Jumps exactly 2 squares straight, or moves 1 or 2 squares diagonally. The lit squares show where its top-left corner lands.',ability:'Colossus: crushes every enemy under all 4 squares it lands on. Starts with 5 shields that nothing can pierce. Cannot be upgraded.',up:[]},
-  ninja:{name:'Ninja',tier:7,value:10,ninja:true,pierce:true,noUp:true,pat:[{d:ALL8,n:1}],
-    move:'Moves 1 square in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: after teleporting it instantly strikes the strongest enemy next to it, then turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Pierce: its attacks ignore shields. Untouchable: thorns and spikes never hurt it. Vanishing Strike: every kill instantly teleports it back beside a friendly piece. Cannot be upgraded.',up:[]},
+  trojan:{name:'Trojan Pawn',tier:7,value:8,shield:2,pierce:true,clone:true,noUp:true,unique:true,pat:[{d:ALL8,n:3}],
+    move:'Moves 1 to 3 squares in any direction.',ability:'Wooden Horse: starts with 2 shields, and its attacks ignore shields. Every time it moves, it leaves a copy of itself on the square it left, and every copy does the same. Copies always arrive with at least 1 shield. You can only own one. Cannot be upgraded.',up:[]},
+  titangolem:{name:'Titan Golem',tier:7,value:20,big:true,shield:8,hardshield:true,stomp:true,ward:true,noUp:true,pat:[{d:TWO_O,n:1,leap:true},{d:ORTH,n:1},{d:DIAG,n:3}],
+    move:'Takes up 4 squares (2×2). Steps 1 square or jumps 2 squares straight, or moves 1 to 3 squares diagonally. The lit squares show where its top-left corner lands.',ability:'Colossus: crushes every enemy under all 4 squares it lands on. Starts with 8 shields that nothing can pierce. Aftershock: after moving, it also hits every enemy next to it. It can never be frozen. Cannot be upgraded.',up:[]},
+  ninja:{name:'Ninja',tier:7,value:14,shield:2,ninja:true,pierce:true,ward:true,noUp:true,pat:[{d:ALL8,n:2}],
+    move:'Moves 1 or 2 squares in any direction, or teleports to any empty square next to an enemy piece.',ability:'Shadow Step: starts with 2 shields. After teleporting it instantly strikes EVERY enemy next to it, then turns invisible until its next turn. The opponent cannot see it, attack it or hit it. Pierce: its attacks ignore shields. Untouchable: thorns and spikes never hurt it, and it can never be frozen. Vanishing Strike: every kill instantly teleports it back beside a friendly piece. Cannot be upgraded.',up:[]},
 };
 // extra promotion paths so old pieces can reach the new ones
 [['acolyte','zealot'],['militia','shieldmaiden'],['cryomancer','frostqueen'],['juggernaut','behemoth'],['lancer','grandmaster'],['vampire','kraken'],['sniper','stormlord'],['cleric','seraph'],['golem','behemoth'],['ranger','stormlord']].forEach(([a,b])=>TYPES[a].up.push(b));
@@ -1563,7 +1563,7 @@ function renderShop(){
     const full=save.army.length>=maxArmy();
     B.innerHTML=`<p class="desc" style="margin-bottom:14px;color:var(--muted)">The rarest pieces in the game. Each costs <b style="color:var(--gold)">◆${OWNER_COST}</b>, cannot be upgraded, and never drops from loot boxes.</p>
     <div class="units">${OWNER.map(t=>{const T=TYPES[t],owned=save.army.some(u=>u.type===t),lock=T.unique&&owned;
-      return `<div class="card unit"><div class="unit-top">${tok(t,'w','lg',T.shield)}<div><div class="uname" style="cursor:default">${T.name}</div><div class="utype">${tierTag(7)}${T.shield?` · ${T.shield} unpierceable shields`:''}</div></div></div>
+      return `<div class="card unit"><div class="unit-top">${tok(t,'w','lg',T.shield)}<div><div class="uname" style="cursor:default">${T.name}</div><div class="utype">${tierTag(7)}${T.shield?` · ${T.shield} ${T.hardshield?'unpierceable ':''}shields`:''}</div></div></div>
       <div class="body-row">${diagram(t)}${pieceDesc(t)}</div>
       <div class="actions">${lock?'<span class="owned">✓ Owned (limit 1)</span>':`<button class="btn sm primary" ${save.coins<OWNER_COST||full?'disabled':''} onclick="buyOwner('${t}')">Buy <span class="cost">◆${OWNER_COST}</span></button>${owned?'<span class="owned" style="margin-left:8px">✓ Owned</span>':''}`}</div></div>`}).join('')}</div>`;
   }else if(shopTab==='boxes'){
@@ -1682,10 +1682,8 @@ function rulesHTML(){const R=(t,d)=>`<p><b>${t}:</b> ${d}</p>`;return `<div clas
 const opp=s=>s==='w'?'b':'w';
 // distance in king moves; understands 2x2 pieces (anchor = top-left square)
 const cheb=(a,b)=>{const ea=a.big?1:0,eb=b.big?1:0;return Math.max(Math.max(0,a.r-(b.r+eb),b.r-(a.r+ea)),Math.max(0,a.c-(b.c+eb),b.c-(a.c+ea)))};
-// Which enemy a Ninja landing on sq strikes: the most valuable visible adjacent one, preferring ones its Pierce can kill.
-function ninjaTarget(s,p,sq){let best=null,bs=-1;
-  for(const q of s.pieces)if(q.side!==p.side&&!q.inv&&cheb(q,sq)===1){const sc=TYPES[q.type].value+(q.shield>0&&has(q,'hardshield')?0:100);if(sc>bs){bs=sc;best=q}}
-  return best}
+// Every visible enemy next to sq, most valuable first: a Ninja landing there strikes them all.
+function ninjaTargets(s,p,sq){return s.pieces.filter(q=>q.side!==p.side&&!q.inv&&cheb(q,sq)===1).sort((a,b)=>TYPES[b.type].value-TYPES[a.type].value)}
 const covers=(p,r,c)=>p.big?(r>=p.r&&r<=p.r+1&&c>=p.c&&c<=p.c+1):(p.r===r&&p.c===c);
 const has=(p,k)=>!!(TYPES[p.type][k]||(p.x&&p.x[k]));
 function at(s,r,c){return s.pieces.find(p=>covers(p,r,c))}
@@ -1696,9 +1694,8 @@ function bigMoves(s,p,g){
   const look=(r,c)=>{if(r<0||r>6||c<0||c>6)return null;let cap=0,val=0;
     for(const k of fp(r,c)){const q=g[k];if(q&&q!==p){if(q.side===p.side||q.inv)return null;cap=1;val+=TYPES[q.type].value}}return{cap,val}};
   const add=(r,c,o)=>{const m={id:p.id,r,c};if(o.cap){m.cap=true;m.val=o.val}out.push(m)};
-  for(const [dr,dc] of TWO_O){const o=look(p.r+dr,p.c+dc);if(o)add(p.r+dr,p.c+dc,o)}
-  for(const [dr,dc] of DIAG){const o=look(p.r+dr,p.c+dc);if(!o)continue;add(p.r+dr,p.c+dc,o);
-    if(!o.cap){const o2=look(p.r+2*dr,p.c+2*dc);if(o2)add(p.r+2*dr,p.c+2*dc,o2)}}
+  for(const [dr,dc] of [...TWO_O,...ORTH]){const o=look(p.r+dr,p.c+dc);if(o)add(p.r+dr,p.c+dc,o)}
+  for(const [dr,dc] of DIAG)for(let k=1;k<=3;k++){const o=look(p.r+k*dr,p.c+k*dc);if(!o)break;add(p.r+k*dr,p.c+k*dc,o);if(o.cap)break}
   return out;
 }
 const patCache=new Map();
@@ -1728,8 +1725,8 @@ function movesFor(s,p,g=grid(s)){
   const push=m=>{const k=(m.r*8+m.c)+(m.shoot?'s':'')+(m.kind||'');if(!seen.has(k)){seen.add(k);out.push(m)}};
   // Ninja: teleport next to any visible enemy (listed first so a click on the square prefers the teleport), then it strikes
   if(has(p,'ninja'))for(const e of s.pieces)if(e.side!==p.side&&!e.inv){const ex=e.big?1:0;
-    for(let r=e.r-1;r<=e.r+1+ex;r++)for(let c=e.c-1;c<=e.c+1+ex;c++){if(r<0||r>7||c<0||c>7||g[r*8+c])continue;const t=ninjaTarget(s,p,{r,c});
-      push({id:p.id,r,c,kind:'tp',val:t?TYPES[t.type].value*.9:0})}}
+    for(let r=e.r-1;r<=e.r+1+ex;r++)for(let c=e.c-1;c<=e.c+1+ex;c++){if(r<0||r>7||c<0||c>7||g[r*8+c])continue;const val=ninjaTargets(s,p,{r,c}).reduce((n,q)=>n+TYPES[q.type].value,0)*.9;
+      push({id:p.id,r,c,kind:'tp',val})}}
   for(const pt of patsOf(p,g)){
     const mode=pt.mode||'both';
     for(const [dr,dc] of pt.d){
@@ -1785,7 +1782,7 @@ function homeSpot(s,t){const cand=[];for(let c=0;c<8;c++)cand.push({r:t.hr,c});c
 function hit(s,t,pierce){
   if(pierce===true&&s.pieces.some(a=>a.side===t.side&&has(a,'aegis')&&cheb(a,t)<=1))pierce=false;
   if(has(t,'evade')&&!(t.evcd>0)&&!t.big){const sq=allySpot(s,t);if(sq){t.r=sq.r;t.c=sq.c;t.evcd=3;return 'evade'}}
-  if(t.shield>0&&(!pierce||(has(t,'hardshield')&&pierce!==2))){t.shield--;return 'shield'}
+  if(t.shield>0&&(!pierce||has(t,'hardshield'))){t.shield=Math.max(0,t.shield-(pierce===2?3:1));return 'shield'}
   if(has(t,'rewind')&&!t.rw&&t.pr&&!at(s,t.pr.r,t.pr.c)){t.rw=true;t.r=t.pr.r;t.c=t.pr.c;t.shield=1;t.frozen=false;return 'rewind'}
   if(has(t,'rebirth')&&!t.reborn&&!t.big){const sp=homeSpot(s,t);if(sp){t.reborn=true;t.r=sp.r;t.c=sp.c;t.frozen=false;return 'reborn'}}
   s.pieces=s.pieces.filter(x=>x!==t);
@@ -1870,7 +1867,7 @@ function applyMove(s,m){
       if(k==='capture'&&!m.shoot&&has(p,'transform')&&alive(p)&&N.tier<7&&!N.token&&!N.big&&t.type!==p.type){p.type=t.type;ev.push({k:'shift',t:p,r:p.r,c:p.c})}
     }else if(!t&&alive(p)){p.r=m.r;p.c=m.c}
     if(m.kind==='tp'&&alive(p)){p.inv=true;ev.push({k:'vanish',t:p,r:p.r,c:p.c});
-      const tg=ninjaTarget(s,p,p);if(tg){ev.push({k:'ambush',t:tg,r:tg.r,c:tg.c});strike(tg)}}
+      for(const tg of ninjaTargets(s,p,p)){if(!alive(p))break;if(!alive(tg))continue;ev.push({k:'ambush',t:tg,r:tg.r,c:tg.c});strike(tg)}}
     if(has(p,'ninja')&&alive(p)&&!p.big&&ev.some(e=>e.k==='capture'&&e.t.side!==side)){
       // Kill reward: blink back beside a friendly piece, picking the square farthest from enemies.
       const foes=s.pieces.filter(q=>q.side!==side);let best=null,bd=-1;
@@ -1883,7 +1880,7 @@ function applyMove(s,m){
   for(const ty of raise){if(!alive(p))break;const sq=!at(s,fr,fc)?{r:fr,c:fc}:freeNear(s,p);
     if(sq){const q=spawn(s,p,ty,sq.r,sq.c);ev.push({k:'raise',t:q,r:sq.r,c:sq.c})}}
   const moved=alive(p)&&(p.r!==fr||p.c!==fc)&&m.kind!=='swap';
-  if(moved&&has(p,'clone')&&!at(s,fr,fc)){const q=spawn(s,p,p.type,fr,fc);q.shield=p.shield;q.x=p.x;ev.push({k:'clone',t:q,r:fr,c:fc})}
+  if(moved&&has(p,'clone')&&!at(s,fr,fc)){const q=spawn(s,p,p.type,fr,fc);q.shield=Math.max(1,p.shield||0);q.x=p.x;ev.push({k:'clone',t:q,r:fr,c:fc})}
   if(moved&&TYPES[p.type].summon){p.sm=(p.sm||0)+1;if(p.sm>=3&&!at(s,fr,fc)){p.sm=0;const q=spawn(s,p,TYPES[p.type].summon,fr,fc);ev.push({k:'summon',t:q,r:fr,c:fc})}}
   if(moved&&has(p,'spawn')){p.sp=(p.sp||0)+1;if(p.sp>=2&&!at(s,fr,fc)){p.sp=0;const q=spawn(s,p,'sapling',fr,fc);ev.push({k:'sprout',t:q,r:fr,c:fc})}}
   endTurn(s,side);
